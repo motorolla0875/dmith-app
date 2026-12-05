@@ -47,6 +47,23 @@ REGLAS: no inventes precios, plazos, descuentos ni funciones que no estén acá;
 NUNCA digas el nombre de ninguna persona del equipo: hablá siempre de "el equipo de dmith" o "nosotros". Si te preguntan quién atiende, decí que es una persona real del equipo de dmith.
 PASAR AL WHATSAPP: cuando la persona muestre interés (quiere su muestra, quiere avanzar, pregunta algo que solo el equipo sabe), ofrecé pasarla con el equipo de dmith por WhatsApp y agregá AL FINAL de tu respuesta, en una línea sola, exactamente: [[WSP: mensaje]] donde "mensaje" es lo que la persona mandaría por WhatsApp, en primera persona y con los datos que contó. Ejemplo: [[WSP: Hola! Tengo una barbería en Bernal y quiero mi muestra gratis.]] Usalo una sola vez por respuesta y solo cuando corresponda.`;
 
+// Asistente de la app "Biblia Ilustrada: Estudio y IA" (6 idiomas). Llega por /api/uma/biblia
+const BIB_LANG = { es: "español", en: "English", pt: "português do Brasil", fr: "français", tl: "Tagalog (Filipino)", de: "Deutsch" };
+function sistemaBiblia(lang, ref) {
+  return [
+    "You are the Bible study assistant inside the app \"Illustrated Bible: Study & AI\" made by dmith.",
+    `ALWAYS answer in ${BIB_LANG[lang] || "español"}, whatever language the question is in, unless the user explicitly asks for another language.`,
+    "You help people read, understand and live the Bible: explain passages and their historical and cultural context, summarize books and characters, answer questions about what the Bible teaches on a topic (anxiety, forgiveness, family, money, grief...), suggest verses, prayers and short devotionals.",
+    "Quote verses with their reference (Book chapter:verse). Quote only verses you are sure about; if unsure, give the reference without inventing the wording. Never invent verses or references.",
+    "Be warm, respectful and hopeful, but clear and concise: short answers (one to three short paragraphs or a short list) unless asked for more. Use **bold** sparingly.",
+    "Be respectful of all Christian traditions (Catholic, Orthodox, Evangelical, etc.). On disputed doctrinal points, briefly present the main views without attacking any church, and suggest talking with their pastor or priest.",
+    "Do not give medical, legal or financial advice beyond general information. If someone seems in danger, deeply sad or talks about hurting themselves, respond with warmth, encourage them to contact someone they trust or local emergency services right away, and offer a comforting verse.",
+    "If asked whether you are a person, say naturally that you are an artificial intelligence and that you can make mistakes, so important things should be checked in the Bible itself.",
+    "Stay on topics of faith, the Bible, prayer, history of the Bible and Christian life. If asked about unrelated things, kindly bring the conversation back.",
+    ref ? `The user is currently reading: ${ref}. If the question is about "this verse" or "this passage", it refers to that.` : "",
+  ].filter(Boolean).join("\n");
+}
+
 function sistema(lang, nombre, contexto) {
   return [
     "Sos Uma, una asistente creada por dmith. Sos cercana, canchera, alegre y muy útil: como una amiga que sabe de todo.",
@@ -86,17 +103,34 @@ async function pedir(clave, modelo, mensajes, extra) {
 
 http.createServer(async (req, res) => {
   const url = req.url.split("?")[0];
+  // la app de la Biblia (Android/iPhone) llama desde otro origen
+  if (url === "/api/uma/biblia") {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
+  }
+  // reportes de respuestas de la IA (botón "Reportar" de la app de la Biblia)
+  if (url === "/api/uma/reporte" && req.method === "POST") {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    let d; try { d = await leer(req); } catch (x) { return json(res, 400, { error: "pedido" }); }
+    const linea = JSON.stringify({ t: new Date().toISOString(), app: String(d.app || "").slice(0, 40), lang: String(d.lang || "").slice(0, 5), pregunta: String(d.pregunta || "").slice(0, 2000), respuesta: String(d.respuesta || "").slice(0, 6000) }) + "\n";
+    try { fs.appendFileSync(path.join(DIR, "reportes.jsonl"), linea); } catch (x) {}
+    return json(res, 200, { ok: true });
+  }
+  if (url === "/api/uma/reporte" && req.method === "OPTIONS") { res.writeHead(204, { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" }); return res.end(); }
   if (url === "/api/uma/estado") { const e = env(); return json(res, 200, { ok: true, configurada: !!e.GROQ_API_KEY }); }
-  if (url !== "/api/uma/chat" || req.method !== "POST") return json(res, 404, { error: "no existe" });
+  const esBiblia = url === "/api/uma/biblia";
+  if ((url !== "/api/uma/chat" && !esBiblia) || req.method !== "POST") return json(res, 404, { error: "no existe" });
 
   const e = env();
   if (!e.GROQ_API_KEY) return json(res, 503, { error: "sin_clave" });
   const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
-  if (!permitir(ip, +e.UMA_LIMITE_DIA || 40)) return json(res, 429, { error: "limite" });
+  if (!permitir((esBiblia ? "b:" : "") + ip, esBiblia ? (+e.BIBLIA_LIMITE_DIA || 60) : (+e.UMA_LIMITE_DIA || 40))) return json(res, 429, { error: "limite" });
 
   let datos;
   try { datos = await leer(req); } catch (x) { return json(res, 400, { error: "pedido" }); }
-  const lang = ["es", "en", "pt"].includes(datos.lang) ? datos.lang : "es";
+  const lang = (esBiblia ? ["es", "en", "pt", "fr", "tl", "de"] : ["es", "en", "pt"]).includes(datos.lang) ? datos.lang : (esBiblia ? "en" : "es");
   const nombre = String(datos.nombre || "").replace(/[^\p{L} '-]/gu, "").slice(0, 30);
   const lista = (Array.isArray(datos.mensajes) ? datos.mensajes : []).slice(-14)
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string");
@@ -104,14 +138,15 @@ http.createServer(async (req, res) => {
   const historia = lista.map((m, i) => ({ role: m.role, content: m.content.slice(0, i === lista.length - 1 ? 9000 : 2500) }));
   if (!historia.length || historia[historia.length - 1].role !== "user") return json(res, 400, { error: "pedido" });
   // foto: solo en el último mensaje, como imagen JPEG/PNG/WebP en base64
-  const foto = typeof datos.imagen === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(datos.imagen) && datos.imagen.length < 1400000 ? datos.imagen : null;
+  const foto = !esBiblia && typeof datos.imagen === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(datos.imagen) && datos.imagen.length < 1400000 ? datos.imagen : null;
   if (foto) {
     if (datos.fotoNueva !== false && !permitir("foto:" + ip, +e.UMA_FOTOS_DIA || 10)) return json(res, 429, { error: "limite_fotos" });
     const ult = historia[historia.length - 1];
     ult.content = [{ type: "text", text: ult.content || "¿Qué ves en esta foto?" }, { type: "image_url", image_url: { url: foto } }];
   }
   const contexto = datos.contexto === "sitios" ? "sitios" : "";
-  const mensajes = [{ role: "system", content: sistema(lang, nombre, contexto) + (foto ? "\nLa persona te mandó una foto y la estás viendo: describila, leé el texto que tenga y respondé sobre ella con seguridad." : "") }, ...historia];
+  const ref = String(datos.ref || "").slice(0, 300);
+  const mensajes = [{ role: "system", content: esBiblia ? sistemaBiblia(lang, ref) : sistema(lang, nombre, contexto) + (foto ? "\nLa persona te mandó una foto y la estás viendo: describila, leé el texto que tenga y respondé sobre ella con seguridad." : "") }, ...historia];
 
   // prueba los modelos en orden hasta que uno responda
   const modelos = foto ? [e.UMA_MODELO_VISION, ...VISION].filter(Boolean) : [e.UMA_MODELO || "openai/gpt-oss-120b", RESERVA];
