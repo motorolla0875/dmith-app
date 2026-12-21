@@ -81,9 +81,12 @@ const routes = [
     const j = await api("/resources/chapter_reciters?language=en");
     return (j.reciters || []).map(x => ({ id: x.id, name: x.translated_name ? x.translated_name.name : x.name, style: x.style ? x.style.name : "" }));
   })],
-  [/^\/api\/quran\/audio\/(\d+)\/(\d+)$/, async m => cached("a:" + m[1] + ":" + m[2], async () => {
-    const j = await api(`/chapter_recitations/${m[1]}/${m[2]}`);
-    return { url: j.audio_file && j.audio_file.audio_url };
+  [/^\/api\/quran\/audio\/(\d+)\/(\d+)$/, async m => cached("a2:" + m[1] + ":" + m[2], async () => {
+    const j = await api(`/chapter_recitations/${m[1]}/${m[2]}?segments=true`);
+    const f = j.audio_file || {};
+    // tiempos de cada versículo en milisegundos: [número, desde, hasta] (para resaltar el que se recita)
+    const ts = (f.timestamps || []).map(x => [+String(x.verse_key || "").split(":")[1], x.timestamp_from, x.timestamp_to]).filter(x => x[0] && x[2] > x[1]);
+    return { url: f.audio_url, ts };
   })]
 ];
 
