@@ -91,16 +91,31 @@ function falsos(k) {
     const x = Math.pow(r(), 1.8);                          // muchos en el medio, pocos arriba
     const s = Math.round(perfecto * (techo - x * (techo - 0.08)) / 10) * 10 + Math.floor(r() * 10);
     const f = nombreFalso(r);
-    out.push({ id: "f:" + i, s: Math.max(500, s), n: f.n, cc: f.cc, t: 1766000000000 + Math.floor(r() * 3e9) });
+    // 1 de cada 3 "sigue jugando": mejora de a saltos cada algunos días, hasta un techo (así a veces te pasan)
+    const activo = r() < 0.34, cada = (1 + r() * 4) * 864e5, fase = r() * cada, paso = 0.012 + r() * 0.03;
+    const tope = perfecto * Math.min(0.93, techo + 0.06 + r() * 0.08);
+    out.push({ id: "f:" + i, b: Math.max(500, s), n: f.n, cc: f.cc, t: 1766000000000 + Math.floor(r() * 3e9), activo, cada, fase, paso, tope });
   }
   return (cacheFalsos[k] = out);
 }
+const INICIO = Date.UTC(2026, 11, 28);
+function puntajeFalso(e, ahora) {
+  if (!e.activo) return e.b;
+  const saltos = Math.max(0, Math.floor((ahora - INICIO + e.fase) / e.cada));
+  if (!saltos || e.b >= e.tope) return e.b;
+  const s = Math.min(e.tope, e.b * Math.pow(1 + e.paso, saltos));
+  return Math.max(e.b, Math.round(s / 10) * 10 + (e.b % 10));
+}
 
 function firma(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
+const horaCache = {};
 function lista(k) {
+  const hora = Math.floor(Date.now() / 36e5);
+  if (horaCache[k] !== hora) { delete sorted[k]; horaCache[k] = hora; } // los de relleno cambian con el tiempo
   if (!sorted[k]) {
+    const ahora = Date.now();
     const b = db[k] || {};
-    sorted[k] = Object.keys(b).map(id => ({ id, s: b[id][0], n: b[id][1], t: b[id][2], cc: b[id][3] || "" })).concat(falsos(k)).sort((a, c) => c.s - a.s || a.t - c.t);
+    sorted[k] = Object.keys(b).map(id => ({ id, s: b[id][0], n: b[id][1], t: b[id][2], cc: b[id][3] || "" })).concat(falsos(k).map(e => ({ id: e.id, s: puntajeFalso(e, ahora), n: e.n, cc: e.cc, t: e.t }))).sort((a, c) => c.s - a.s || a.t - c.t);
   }
   return sorted[k];
 }
@@ -122,6 +137,19 @@ http.createServer((req, res) => {
   if (req.method === "OPTIONS") return responder(res, 204, {});
   const url = req.url.split("?")[0];
   if (req.method === "GET" && url === "/api/piano3/salud") return responder(res, 200, { ok: true, rankings: Object.keys(db).filter(k => k !== "__n").length });
+  if (req.method === "POST" && url === "/api/piano3/puestos") { // tus puestos en varias canciones de una vez (para la lista)
+    let body = ""; req.on("data", d => { body += d; if (body.length > 20000) req.destroy(); });
+    return req.on("end", () => {
+      let q; try { q = JSON.parse(body); } catch (e) { return responder(res, 400, { error: "json" }); }
+      const id = String(q.id || ""); if (!/^[gaw]:[A-Za-z0-9_.:|-]{3,90}$/.test(id)) return responder(res, 400, { error: "jugador" });
+      const out = {};
+      (Array.isArray(q.keys) ? q.keys : []).slice(0, 400).forEach(k => {
+        k = String(k); if (!/^[a-z0-9_-]{1,48}\|(easy|normal|hard)$/i.test(k) || !db[k] || !db[k][id]) return;
+        const L = lista(k); out[k] = [L.findIndex(e => e.id === id) + 1, L.length];
+      });
+      responder(res, 200, { r: out });
+    });
+  }
   if (req.method !== "POST" || url !== "/api/piano3/puntaje") return responder(res, 404, { error: "no" });
   const ip = req.headers["x-forwarded-for"] || req.socket.remoteAddress || "";
   const c = (ips.get(ip) || 0) + 1; ips.set(ip, c);
