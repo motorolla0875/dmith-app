@@ -47,6 +47,7 @@
   .btn.dc:hover { background: #4752c4; }
   .btn.yt { background: #000; color: #fff; border: 1px solid #A6A6A6; }
   .btn.yt:hover { background: #222; }
+  .hero .hstores { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .hero .pronto { display: block; margin-top: 14px; font-size: 13.5px; color: #d5daea; }
 
   /* Secciones */
@@ -55,6 +56,8 @@
   .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 46px 44px; }
   .card { display: flex; flex-direction: column; align-items: center; text-align: center; }
   .card .banner { width: 100%; aspect-ratio: 1024 / 500; border-radius: 24px; overflow: hidden; background: #eef0f5; box-shadow: 0 10px 28px rgba(20,30,60,.14); transition: transform .2s ease; }
+  .card .banner.ic { position: relative; background: #e9e4f5; }
+  .card .banner.ic::before { content: ''; position: absolute; inset: -40px; background: var(--ic) center/cover; filter: blur(34px) saturate(1.3); transform: scale(1.2); }
   .card:hover .banner { transform: translateY(-3px); }
   .card .banner img { width: 100%; height: 100%; object-fit: cover; }
   .card .body { display: flex; flex-direction: column; align-items: center; width: 100%; }
@@ -116,7 +119,7 @@
         <a class="btn dc" href="https://discord.gg/FRsDnGurG" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5A20.4 20.4 0 0 0 .2 18.1a19.8 19.8 0 0 0 6 3l1.3-2a12.7 12.7 0 0 1-2-1l.5-.4a14.1 14.1 0 0 0 12 0l.5.4a12.7 12.7 0 0 1-2 1l1.3 2a19.7 19.7 0 0 0 6-3 20.3 20.3 0 0 0-3.5-13.7ZM8.3 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg><span data-l="es">Unite al Discord</span><span data-l="en">Join the Discord</span><span data-l="pt">Entre no Discord</span></a>
         <a class="btn yt" href="https://www.youtube.com/@legioniagame" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.7 15.1V8.9l5.8 3.1-5.8 3.1Z"/></svg><span data-l="es">Ver el tráiler</span><span data-l="en">Watch the trailer</span><span data-l="pt">Ver o trailer</span></a>
       </div>
-      <span class="pronto"><span data-l="es">Próximamente en Android, iPhone y PC (Steam)</span><span data-l="en">Coming soon to Android, iPhone and PC (Steam)</span><span data-l="pt">Em breve para Android, iPhone e PC (Steam)</span></span>
+      <div class="stores hstores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.legionia" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a><a class="badge" data-l="es" href="https://apps.apple.com/ar/app/id6831203628" target="_blank" rel="noopener"><img src="/assets/badges/app-store-es.svg" alt="Descárgalo en el App Store"></a><a class="badge" data-l="en" href="https://apps.apple.com/us/app/id6831203628" target="_blank" rel="noopener"><img src="/assets/badges/app-store-en.svg" alt="Download on the App Store"></a><a class="badge" data-l="pt" href="https://apps.apple.com/br/app/id6831203628" target="_blank" rel="noopener"><img src="/assets/badges/app-store-pt.svg" alt="Baixar na App Store"></a></div>
     </div>
   </div>
 </section>
@@ -175,6 +178,146 @@
         <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.skatejuego" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a><a class="ver" href="/skate-comic/"><span data-l="es">Ver juego</span><span data-l="en">See game</span><span data-l="pt">Ver jogo</span></a></div>
       </div>
     </article>
+    <article class="card">
+      <div class="banner"><img src="/assets/apps/legionia/poster.webp" alt="" loading="lazy" width="1024" height="500"></div>
+      <div class="body">
+        <img class="icono" src="/assets/apps/legionia/icon.webp" alt="Legionia" loading="lazy" width="96" height="96">
+        <h3>Legionia</h3>
+        <span class="status live"><span data-l="es">Disponible en iPhone y Android</span><span data-l="en">Available on iPhone and Android</span><span data-l="pt">Disponível para iPhone e Android</span></span>
+        <p><span data-l="es">Explorá, construí tu aldea con bloques y defendela con tu legión.</span><span data-l="en">Explore, build your village with blocks and defend it with your legion.</span><span data-l="pt">Explore, construa sua vila com blocos e defenda-a com sua legião.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.legionia" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a><a class="badge" data-l="es" href="https://apps.apple.com/ar/app/id6831203628" target="_blank" rel="noopener"><img src="/assets/badges/app-store-es.svg" alt="Descárgalo en el App Store"></a><a class="badge" data-l="en" href="https://apps.apple.com/us/app/id6831203628" target="_blank" rel="noopener"><img src="/assets/badges/app-store-en.svg" alt="Download on the App Store"></a><a class="badge" data-l="pt" href="https://apps.apple.com/br/app/id6831203628" target="_blank" rel="noopener"><img src="/assets/badges/app-store-pt.svg" alt="Baixar na App Store"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/pcsb/AEecphZJH41QywvtCtLEPh8oXEyz5By_hvDC3qtRqb57zRklG7-5abYZIm-0Ph79mHGYdokcCtsxX0TVHJm2E7crgkpxmaPbDhl-=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/pcsb/AEecphZJH41QywvtCtLEPh8oXEyz5By_hvDC3qtRqb57zRklG7-5abYZIm-0Ph79mHGYdokcCtsxX0TVHJm2E7crgkpxmaPbDhl-=w240-h240" alt="Gossip Town: Merge Games" loading="lazy" width="96" height="96">
+        <h3>Gossip Town: Merge Games</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">Fusioná objetos, atendé a los vecinos y renová el pueblo entre chismes y romance.</span><span data-l="en">Merge items, serve your neighbors and renovate the town amid gossip and romance.</span><span data-l="pt">Funda objetos, atenda os vizinhos e reforme a cidade entre fofocas e romance.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.gossiptown" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/pcsb/AEecphYFR1mLeTGN3hI9dqdx9tr8VTvjGtisEvwZeri6umGiBfPrG3mGCSk1k_4OEJ7ZcX6WP9UAMQzrWDZSUUhZOVO8i9ksVQ=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/pcsb/AEecphYFR1mLeTGN3hI9dqdx9tr8VTvjGtisEvwZeri6umGiBfPrG3mGCSk1k_4OEJ7ZcX6WP9UAMQzrWDZSUUhZOVO8i9ksVQ=w240-h240" alt="Crazy Goat: Coin Spin & Raid" loading="lazy" width="96" height="96">
+        <h3>Crazy Goat: Coin Spin & Raid</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">Girá la ruleta, construí tu aldea y atacá a otros jugadores con una cabra loca.</span><span data-l="en">Spin the wheel, build your village and raid other players with a crazy goat.</span><span data-l="pt">Gire a roleta, construa sua vila e ataque outros jogadores com uma cabra maluca.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.crazygoat" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/pcsb/AEecphb3-0sp1glAtpKEyFaEOef-nrH19vT5PXWWQVWzLP0dij6jEy1LEK9wPK6OuwG9F0JNL4wGcXek0gUd6ukdMXf84e-LW9g=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/pcsb/AEecphb3-0sp1glAtpKEyFaEOef-nrH19vT5PXWWQVWzLP0dij6jEy1LEK9wPK6OuwG9F0JNL4wGcXek0gUd6ukdMXf84e-LW9g=w240-h240" alt="Car Jam: Parking Jam Puzzle" loading="lazy" width="96" height="96">
+        <h3>Car Jam: Parking Jam Puzzle</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">Destrabá el estacionamiento y llevá a cada pasajero a su auto del mismo color.</span><span data-l="en">Clear the parking jam and get every passenger into the car of their color.</span><span data-l="pt">Destrave o estacionamento e leve cada passageiro ao carro da sua cor.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.carjam" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/pcsb/AEecphbwXQx8JonoJU-3VjNOMpxuyHcYT84D7zvYsBZhjTzScOUfMizDknfx9tF2ttQllf8y2P8zLQnXs5HcAiRo9Q9u-JczC4o=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/pcsb/AEecphbwXQx8JonoJU-3VjNOMpxuyHcYT84D7zvYsBZhjTzScOUfMizDknfx9tF2ttQllf8y2P8zLQnXs5HcAiRo9Q9u-JczC4o=w240-h240" alt="Snake Out: Arrow Puzzle" loading="lazy" width="96" height="96">
+        <h3>Snake Out: Arrow Puzzle</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">Sacá las víboras de colores del tablero en el orden justo. Cientos de niveles.</span><span data-l="en">Get the colorful snakes off the board in the right order. Hundreds of levels.</span><span data-l="pt">Tire as cobras coloridas do tabuleiro na ordem certa. Centenas de fases.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.snakeout" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/pcsb/AEecphZgRoG6cLUWacHZb5UiKfvHJzaQBK6kCFpA_IF7XatgGZS5Gcpgb3VNegowe0FqBDV1RCoffwtMShdlBDrTSw-79H5BSy_e=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/pcsb/AEecphZgRoG6cLUWacHZb5UiKfvHJzaQBK6kCFpA_IF7XatgGZS5Gcpgb3VNegowe0FqBDV1RCoffwtMShdlBDrTSw-79H5BSy_e=w240-h240" alt="Princesas Anime: Moda y Vestir" loading="lazy" width="96" height="96">
+        <h3>Princesas Anime: Moda y Vestir</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">Combiná, avanzá en la historia y vestí a tus princesas anime con los mejores looks.</span><span data-l="en">Match, move through the story and dress your anime princesses in the best looks.</span><span data-l="pt">Combine, avance na história e vista suas princesas anime com os melhores looks.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.animeprincess" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/pcsb/AEecphb-NrKdfn3l47rFFmyZKeNmOuk7RXihy5HkhaHFJcPOYS7__-ZnskGuSURqNyCLyeeB9No4xjrAR3nmS12oG_8jOc3nAts=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/pcsb/AEecphb-NrKdfn3l47rFFmyZKeNmOuk7RXihy5HkhaHFJcPOYS7__-ZnskGuSURqNyCLyeeB9No4xjrAR3nmS12oG_8jOc3nAts=w240-h240" alt="Uma Moda: Juegos de chicas" loading="lazy" width="96" height="96">
+        <h3>Uma Moda: Juegos de chicas</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">Vestí a Uma con ropa, peinados y accesorios para cada ocasión.</span><span data-l="en">Dress Uma with outfits, hairstyles and accessories for every occasion.</span><span data-l="pt">Vista a Uma com roupas, penteados e acessórios para cada ocasião.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.umamoda" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/pcsb/AEecpha8mS8Z0HZ9tRoQPuFlpBMCAyKDtyw3HO_ijdpQnib3BshzaVKsy7zt1pFNe5WO4j6rk1luD5QIwd9naQOku-v85jU0gg=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/pcsb/AEecpha8mS8Z0HZ9tRoQPuFlpBMCAyKDtyw3HO_ijdpQnib3BshzaVKsy7zt1pFNe5WO4j6rk1luD5QIwd9naQOku-v85jU0gg=w240-h240" alt="Uma Peinados: Salón de belleza" loading="lazy" width="96" height="96">
+        <h3>Uma Peinados: Salón de belleza</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">Lavá, cortá, teñí y peiná: abrí tu propio salón de belleza con Uma.</span><span data-l="en">Wash, cut, dye and style: run your own beauty salon with Uma.</span><span data-l="pt">Lave, corte, pinte e penteie: abra seu próprio salão de beleza com a Uma.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.umabeautysalon" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/pcsb/AEecphbEZy2jPBvclBvwDp-5fRAV22VFOOhksWIZU2YZfbZ0vddtbI1dv_H2tzJIpa06Gg-jUZOxVyrEIrDYuMZooQOD0awHScc=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/pcsb/AEecphbEZy2jPBvclBvwDp-5fRAV22VFOOhksWIZU2YZfbZ0vddtbI1dv_H2tzJIpa06Gg-jUZOxVyrEIrDYuMZooQOD0awHScc=w240-h240" alt="Uma Salón de Uñas y Manicura" loading="lazy" width="96" height="96">
+        <h3>Uma Salón de Uñas y Manicura</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">Diseñá uñas con colores, brillos y stickers en el salón de Uma.</span><span data-l="en">Design nails with colors, glitter and stickers at Uma’s salon.</span><span data-l="pt">Crie unhas com cores, brilhos e adesivos no salão da Uma.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.umanails" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/pcsb/AEecphY-T6y0byjoSWdvPsOK7NWNn5d37D-xHsi_h5JJu_wgEzsXCatcvWAxgSa6CC-_nnp45Aehqvbd2Lz3Sz2RYt-DSYg1NMI=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/pcsb/AEecphY-T6y0byjoSWdvPsOK7NWNn5d37D-xHsi_h5JJu_wgEzsXCatcvWAxgSa6CC-_nnp45Aehqvbd2Lz3Sz2RYt-DSYg1NMI=w240-h240" alt="Uma Spa: Juegos de maquillar" loading="lazy" width="96" height="96">
+        <h3>Uma Spa: Juegos de maquillar</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">Mimá a tus clientas con spa, máscaras y maquillaje.</span><span data-l="en">Pamper your clients with spa treatments, masks and makeup.</span><span data-l="pt">Cuide das suas clientes com spa, máscaras e maquiagem.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.umaspa" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/pcsb/AEecphYbtJQA6ttzOxDbAju6Nz0ECgoegxZr6tmAiDjEv1R2gHbA8za2VIRROZZdfWKu9T7-i5SykJkg77gSZk8cDivxmGQCAg=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/pcsb/AEecphYbtJQA6ttzOxDbAju6Nz0ECgoegxZr6tmAiDjEv1R2gHbA8za2VIRROZZdfWKu9T7-i5SykJkg77gSZk8cDivxmGQCAg=w240-h240" alt="Uma Médica: Juego de Dentista" loading="lazy" width="96" height="96">
+        <h3>Uma Médica: Juego de Dentista</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">Atendé pacientes en el consultorio de Uma: limpiá, curá y dejá sonrisas brillantes.</span><span data-l="en">Treat patients at Uma’s clinic: clean, fix and leave shining smiles.</span><span data-l="pt">Atenda pacientes no consultório da Uma: limpe, trate e deixe sorrisos brilhantes.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.umamedica" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/pcsb/AEecphaZkfaNrSssWPtsyXZKpseMQ0bqKwzQxsJwQ8hoIXrIC7H0tIx0C40oj2E2wgFcPlVjHfA7eHxyTrNqnG0fmVAUewKPug=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/pcsb/AEecphaZkfaNrSssWPtsyXZKpseMQ0bqKwzQxsJwQ8hoIXrIC7H0tIx0C40oj2E2wgFcPlVjHfA7eHxyTrNqnG0fmVAUewKPug=w240-h240" alt="Cocina Uma: Juegos de cocinar" loading="lazy" width="96" height="96">
+        <h3>Cocina Uma: Juegos de cocinar</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">Prepará pizzas y platos ricos con Uma en su cocina.</span><span data-l="en">Make pizzas and tasty dishes with Uma in her kitchen.</span><span data-l="pt">Prepare pizzas e pratos gostosos com a Uma na cozinha dela.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.cocinauma" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/pcsb/AEecphbOq7YiUh8pbycLFQEMBJymCMRODBAPIvSwPDS94so0dha10_TMVKZ6vceMasY4iIN6SOFD-E0Xt34DhZ7dvO3unKnVSHE=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/pcsb/AEecphbOq7YiUh8pbycLFQEMBJymCMRODBAPIvSwPDS94so0dha10_TMVKZ6vceMasY4iIN6SOFD-E0Xt34DhZ7dvO3unKnVSHE=w240-h240" alt="Juegos Antiestrés y Relajantes" loading="lazy" width="96" height="96">
+        <h3>Juegos Antiestrés y Relajantes</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">Minijuegos para relajarte y despejar la mente, sin apuro.</span><span data-l="en">Mini-games to relax and clear your mind, at your own pace.</span><span data-l="pt">Minijogos para relaxar e esvaziar a mente, sem pressa.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.antiestres" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/DKPZPFFH4QabAzj8NKrhFY-u0ufVatIILh5vAzn3c_-_BCIpj3ONvSBnD35oAtfnETJccMcibC9Jtz0k_UgKCX4=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/DKPZPFFH4QabAzj8NKrhFY-u0ufVatIILh5vAzn3c_-_BCIpj3ONvSBnD35oAtfnETJccMcibC9Jtz0k_UgKCX4=w240-h240" alt="Brotitos: Simulador de vida" loading="lazy" width="96" height="96">
+        <h3>Brotitos: Simulador de vida</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">Cuidá una colonia de bichitos que empieza con uno y crece sin fin.</span><span data-l="en">Look after a colony of little critters that starts with one and grows forever.</span><span data-l="pt">Cuide de uma colônia de bichinhos que começa com um e cresce sem parar.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.brotitos" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
     </div>
   </section>
 
@@ -229,6 +372,36 @@
         <span class="status live"><span data-l="es">Disponible en iPhone y Android</span><span data-l="en">Available on iPhone and Android</span><span data-l="pt">Disponível para iPhone e Android</span></span>
         <p><span data-l="es">Audiolibros, podcasts y radio gratis en un solo lugar.</span><span data-l="en">Free audiobooks, podcasts and radio in one place.</span><span data-l="pt">Audiolivros, podcasts e rádio grátis em um só lugar.</span></p>
         <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.audiolibros" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a><a class="badge" data-l="es" href="https://apps.apple.com/ar/app/id6821757554" target="_blank" rel="noopener"><img src="/assets/badges/app-store-es.svg" alt="Descárgalo en el App Store"></a><a class="badge" data-l="en" href="https://apps.apple.com/us/app/id6821757554" target="_blank" rel="noopener"><img src="/assets/badges/app-store-en.svg" alt="Download on the App Store"></a><a class="badge" data-l="pt" href="https://apps.apple.com/br/app/id6821757554" target="_blank" rel="noopener"><img src="/assets/badges/app-store-pt.svg" alt="Baixar na App Store"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('https://play-lh.googleusercontent.com/pcsb/AEecphZ6bMqGgKqeNBmbd-EAqbkXpYN-RIwLtNOLn0gSsdP5oveP_cmRPwSWfhO1rQKEHX6K_Rb3tYf5PYtu_2kkS60X0OT1jKI=w240-h240')"></div>
+      <div class="body">
+        <img class="icono" src="https://play-lh.googleusercontent.com/pcsb/AEecphZ6bMqGgKqeNBmbd-EAqbkXpYN-RIwLtNOLn0gSsdP5oveP_cmRPwSWfhO1rQKEHX6K_Rb3tYf5PYtu_2kkS60X0OT1jKI=w240-h240" alt="Biblia Ilustrada: Estudio y IA" loading="lazy" width="96" height="96">
+        <h3>Biblia Ilustrada: Estudio y IA</h3>
+        <span class="status live"><span data-l="es">Disponible en Android</span><span data-l="en">Available on Android</span><span data-l="pt">Disponível para Android</span></span>
+        <p><span data-l="es">La Biblia con ilustraciones, estudio de cada pasaje y un chat con IA para tus preguntas.</span><span data-l="en">The Bible with illustrations, study notes for every passage and an AI chat for your questions.</span><span data-l="pt">A Bíblia com ilustrações, estudo de cada passagem e um chat com IA para suas perguntas.</span></p>
+        <div class="stores"><a class="badge" href="https://play.google.com/store/apps/details?id=com.dmithbuilds.bibliailustrada" target="_blank" rel="noopener"><img data-l="es" src="/assets/badges/google-play-es.svg" alt="Disponible en Google Play"><img data-l="en" src="/assets/badges/google-play-en.svg" alt="Get it on Google Play"><img data-l="pt" src="/assets/badges/google-play-pt.svg" alt="Disponível no Google Play"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('/assets/apps/biblia-mujeres/icon.png')"></div>
+      <div class="body">
+        <img class="icono" src="/assets/apps/biblia-mujeres/icon.png" alt="Bible for Women: Devotional" loading="lazy" width="96" height="96">
+        <h3>Bible for Women: Devotional</h3>
+        <span class="status live"><span data-l="es">Disponible en iPhone</span><span data-l="en">Available on iPhone</span><span data-l="pt">Disponível para iPhone</span></span>
+        <p><span data-l="es">Biblia y devocionales para mujeres, con lecturas y oración para cada día.</span><span data-l="en">Bible and devotionals for women, with daily readings and prayer.</span><span data-l="pt">Bíblia e devocionais para mulheres, com leituras e oração para cada dia.</span></p>
+        <div class="stores"><a class="badge" data-l="es" href="https://apps.apple.com/ar/app/id6848310705" target="_blank" rel="noopener"><img src="/assets/badges/app-store-es.svg" alt="Descárgalo en el App Store"></a><a class="badge" data-l="en" href="https://apps.apple.com/us/app/id6848310705" target="_blank" rel="noopener"><img src="/assets/badges/app-store-en.svg" alt="Download on the App Store"></a><a class="badge" data-l="pt" href="https://apps.apple.com/br/app/id6848310705" target="_blank" rel="noopener"><img src="/assets/badges/app-store-pt.svg" alt="Baixar na App Store"></a></div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="banner ic" style="--ic:url('/assets/apps/adhani/icon.png')"></div>
+      <div class="body">
+        <img class="icono" src="/assets/apps/adhani/icon.png" alt="Adhani: Prayer Times & Quran" loading="lazy" width="96" height="96">
+        <h3>Adhani: Prayer Times & Quran</h3>
+        <span class="status live"><span data-l="es">Disponible en iPhone</span><span data-l="en">Available on iPhone</span><span data-l="pt">Disponível para iPhone</span></span>
+        <p><span data-l="es">Horarios de oración, Azan, dirección de la Qibla y el Corán.</span><span data-l="en">Prayer times, Azan, Qibla direction and the Quran.</span><span data-l="pt">Horários de oração, Azan, direção da Qibla e o Alcorão.</span></p>
+        <div class="stores"><a class="badge" data-l="es" href="https://apps.apple.com/ar/app/id6850282811" target="_blank" rel="noopener"><img src="/assets/badges/app-store-es.svg" alt="Descárgalo en el App Store"></a><a class="badge" data-l="en" href="https://apps.apple.com/us/app/id6850282811" target="_blank" rel="noopener"><img src="/assets/badges/app-store-en.svg" alt="Download on the App Store"></a><a class="badge" data-l="pt" href="https://apps.apple.com/br/app/id6850282811" target="_blank" rel="noopener"><img src="/assets/badges/app-store-pt.svg" alt="Baixar na App Store"></a></div>
       </div>
     </article>
     </div>
