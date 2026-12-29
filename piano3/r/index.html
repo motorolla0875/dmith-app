@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Piano Game 3 — ¡Te desafían!</title>
+<meta property="og:title" content="Piano Game 3 — ¿Me ganás?">
+<meta property="og:description" content="Te desafiaron en el ranking mundial de Piano Game 3.">
+<meta property="og:image" content="https://dmith.app/piano3/r/icon.png">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; box-sizing: border-box; font-family: "Avenir Next", system-ui, sans-serif; color: #fff;
+    background: radial-gradient(120% 80% at 50% 20%, #3a1470, #07031a 70%); }
+  .card { box-sizing: border-box; width: min(380px, 100%); text-align: center; padding: 28px 22px; border-radius: 28px; background: linear-gradient(180deg, #2a0f5e, #120632); border: 2px solid #3cf0ff; box-shadow: 0 0 40px rgba(60,240,255,.35); }
+  .card.gold { border-color: #ffd24a; box-shadow: 0 0 40px rgba(255,210,74,.45); }
+  img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 0 24px rgba(255,61,240,.6); }
+  h1 { font-size: 22px; margin: 18px 0 4px; }
+  .rank { font-size: 64px; font-weight: 900; line-height: 1; margin: 10px 0 2px; color: #3cf0ff; text-shadow: 0 0 18px rgba(255,61,240,.9); }
+  .gold .rank { color: #ffd24a; }
+  .song { color: #b9b0e8; font-size: 15px; }
+  .pts { font-size: 26px; font-weight: 900; color: #fff35c; margin: 10px 0 4px; }
+  .dare { font-size: 18px; font-weight: 900; color: #7dff6b; margin: 14px 0 20px; }
+  a.btn { display: block; margin: 10px 0; padding: 14px; border-radius: 18px; font-weight: 900; font-size: 17px; text-decoration: none; }
+  .open { color: #1a0a3a; background: linear-gradient(180deg, #7ff6ff, #2bc6e0); }
+  .store { color: #fff; background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.25); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <img src="icon.png" alt="Piano Game 3">
+  <h1 id="who"></h1>
+  <div class="rank" id="rank"></div>
+  <div class="song" id="song"></div>
+  <div class="pts" id="pts"></div>
+  <div class="dare" id="dare"></div>
+  <a class="btn open" id="open" href="#"></a>
+  <a class="btn store" id="gp" href="https://play.google.com/store/apps/details?id=music.games.piano3"></a>
+  <a class="btn store" id="as" href="https://apps.apple.com/app/id6853229339" hidden></a>
+</div>
+<script>
+(function () {
+  // Cuando Apple apruebe el juego, poner true
+  var APP_STORE_OK = false;
+  var T = {
+    es: { who: "{n} te desafía", world: "del mundo", dare: "¿Le ganás?", open: "Abrir en el juego", gp: "Descargar en Google Play", as: "Descargar en App Store", diff: { easy: "Fácil", normal: "Normal", hard: "Difícil" } },
+    en: { who: "{n} challenges you", world: "in the world", dare: "Can you beat it?", open: "Open in the game", gp: "Get it on Google Play", as: "Download on the App Store", diff: { easy: "Easy", normal: "Normal", hard: "Hard" } },
+    pt: { who: "{n} te desafia", world: "do mundo", dare: "Consegue vencer?", open: "Abrir no jogo", gp: "Baixar no Google Play", as: "Baixar na App Store", diff: { easy: "Fácil", normal: "Normal", hard: "Difícil" } }
+  };
+  var l = (navigator.language || "en").slice(0, 2); var t = T[l] || T.en; document.documentElement.lang = T[l] ? l : "en";
+  var q = new URLSearchParams(location.search);
+  var s = (q.get("s") || "").replace(/[^a-z0-9_-]/gi, ""), d = q.get("d") || "normal", n = (q.get("n") || "").slice(0, 22), p = parseInt(q.get("p") || "0", 10) || 0, r = parseInt(q.get("r") || "0", 10) || 0;
+  var c = (q.get("c") || "").toUpperCase(); var flag = /^[A-Z]{2}$/.test(c) ? String.fromCodePoint.apply(null, c.split("").map(function (x) { return 0x1F1E6 + x.charCodeAt(0) - 65; })) : "";
+  var title = (q.get("t") || "").slice(0, 40) || s.replace(/[_-]/g, " ").replace(/\b\w/g, function (m) { return m.toUpperCase(); });
+  document.getElementById("who").textContent = t.who.replace("{n}", (flag + " " + (n || "Piano Game 3")).trim());
+  document.getElementById("rank").textContent = r ? "#" + r.toLocaleString() : "";
+  document.getElementById("song").textContent = (r ? t.world + " · " : "") + title + " · " + (t.diff[d] || d);
+  document.getElementById("pts").textContent = p ? p.toLocaleString() : "";
+  document.getElementById("dare").textContent = t.dare;
+  if (r === 1) document.getElementById("card").classList.add("gold");
+  var ua = navigator.userAgent, android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var qs = "s=" + encodeURIComponent(s) + "&d=" + encodeURIComponent(d) + "&n=" + encodeURIComponent(n) + "&p=" + p + "&r=" + r + "&c=" + encodeURIComponent(c);
+  var gp = "https://play.google.com/store/apps/details?id=music.games.piano3";
+  var openUrl = android ? "intent://cancion?" + qs + "#Intent;scheme=pianogame3;package=music.games.piano3;S.browser_fallback_url=" + encodeURIComponent(gp) + ";end" : "pianogame3://cancion?" + qs;
+  var o = document.getElementById("open"); o.textContent = t.open; o.href = openUrl;
+  document.getElementById("gp").textContent = t.gp; document.getElementById("as").textContent = t.as;
+  if (APP_STORE_OK) document.getElementById("as").hidden = false;
+  if (ios) { document.getElementById("gp").hidden = true; if (!APP_STORE_OK) document.getElementById("gp").hidden = false; }
+  if (android) document.getElementById("as").hidden = true;
+  if (!android && !ios) o.hidden = true;
+  // intenta abrir el juego solo; si no está instalado, queda esta página con los botones de descarga
+  if (android) setTimeout(function () { location.href = openUrl; }, 300);
+})();
+</script>
+</body>
+</html>
