@@ -67,10 +67,16 @@ function verificarGoogle(credential) {
 }
 
 // lo que ve la banda de su envío (sin datos internos)
+// borra del disco todos los archivos de un envío (originales y publicados); queda solo el registro
+function borrarArchivos(e, tambienPublicos) {
+  try { fs.rmSync(path.join(PRIV, "envios", e.id), { recursive: true, force: true }); } catch (x) {}
+  if (tambienPublicos && e.publicadoId) { try { fs.rmSync(path.join(PUB, e.publicadoId), { recursive: true, force: true }); } catch (x) {} }
+  e.borrado = Date.now();
+}
 function vistaEnvio(e, admin) {
   const v = { id: e.id, estado: e.estado, creado: e.creado, revisado: e.revisado || null, motivo: e.motivo || "", banda: e.banda,
-    temas: e.temas.map(t => ({ id: t.id, titulo: t.titulo, explicito: !!t.explicito, url: "/api/bandas/archivo/" + e.id + "/" + t.archivo })),
-    foto: e.foto ? "/api/bandas/archivo/" + e.id + "/" + e.foto : "", tapa: e.tapa ? "/api/bandas/archivo/" + e.id + "/" + e.tapa : "",
+    temas: e.temas.map(t => ({ id: t.id, titulo: t.titulo, explicito: !!t.explicito, url: e.borrado ? "" : "/api/bandas/archivo/" + e.id + "/" + t.archivo })),
+    foto: e.foto && !e.borrado ? "/api/bandas/archivo/" + e.id + "/" + e.foto : "", tapa: e.tapa && !e.borrado ? "/api/bandas/archivo/" + e.id + "/" + e.tapa : "",
     stats: e.stats || null, publicadoId: e.publicadoId || null,
     compartir: e.estado === "aprobado" && e.compartir && e.publicadoId ? MEDIA_URL + e.publicadoId + "/" + e.compartir : "" };
   if (admin) Object.assign(v, { email: e.email, licencia: e.licencia, error: e.error || "" });
@@ -289,7 +295,7 @@ http.createServer(async (req, res) => {
     m = r.match(/^\/quitar\/([a-f0-9]{16})$/);
     if (m && req.method === "POST") {
       const e = db.envios[m[1]]; if (!e || e.email !== u.email) return json(res, 404, { error: "no" });
-      e.estado = "quitado"; e.quitadoPor = "banda"; e.revisado = Date.now(); guardar(); armarLista(); return json(res, 200, { ok: true });
+      e.estado = "quitado"; e.quitadoPor = "banda"; e.revisado = Date.now(); armarLista(); borrarArchivos(e, true); guardar(); return json(res, 200, { ok: true });
     }
 
     // ---------- panel de Diego ----------
@@ -305,13 +311,15 @@ http.createServer(async (req, res) => {
       if (r === "/admin/probar-mail") { mailAdmin("Prueba de mail de Bandas", "Si te llegó este mail, los avisos funcionan. 🎸"); return json(res, 200, { ok: true, configurado: !!mailer() }); }
       if (!e) return json(res, 404, { error: "no" });
       if (r === "/admin/aprobar") { e.revisado = Date.now(); e.motivo = ""; publicar(e); return json(res, 200, { ok: true }); }
-      if (r === "/admin/rechazar") { e.estado = "rechazado"; e.motivo = limpio(b.motivo, 500); e.revisado = Date.now(); guardar(); armarLista(); mailRechazado(e); return json(res, 200, { ok: true }); }
-      if (r === "/admin/quitar") { e.estado = "quitado"; e.quitadoPor = "admin"; e.motivo = limpio(b.motivo, 500); e.revisado = Date.now(); guardar(); armarLista(); return json(res, 200, { ok: true }); }
+      if (r === "/admin/rechazar") { e.estado = "rechazado"; e.motivo = limpio(b.motivo, 500); e.revisado = Date.now(); armarLista(); borrarArchivos(e, true); guardar(); mailRechazado(e); return json(res, 200, { ok: true }); }
+      if (r === "/admin/quitar") { e.estado = "quitado"; e.quitadoPor = "admin"; e.motivo = limpio(b.motivo, 500); e.revisado = Date.now(); armarLista(); borrarArchivos(e, true); guardar(); return json(res, 200, { ok: true }); }
     }
     return json(res, 404, { error: "no" });
   } catch (err) { return json(res, 500, { error: "servidor" }); }
 }).listen(PORT, "127.0.0.1", () => {
   try { armarLista(); } catch (e) {}
+  // envíos quitados o rechazados antes de este cambio: se borran sus archivos ahora
+  try { let n = 0; for (const e of Object.values(db.envios)) if ((e.estado === "quitado" || e.estado === "rechazado") && !e.borrado) { borrarArchivos(e, true); n++; } if (n) guardar(); } catch (e) {}
   // si se reinició a mitad de una publicación, la retoma
   for (const e of Object.values(db.envios)) if (e.estado === "procesando") publicar(e);
   // bandas aprobadas antes de que existiera la imagen para compartir: se genera ahora

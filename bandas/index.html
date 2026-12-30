@@ -225,7 +225,7 @@ function pintarPanel() {
   $('#envios').innerHTML = (YO.envios || []).map(e => {
     const st = e.stats ? Object.values(e.stats).reduce((a, s) => ({ p: a.p + s.partidas, e: a.e + s.escuchas }), { p: 0, e: 0 }) : null;
     return `<div class="card envio">
-      <img src="${esc(e.tapa || e.foto)}" alt="">
+      ${e.tapa || e.foto ? `<img src="${esc(e.tapa || e.foto)}" alt="">` : '<div></div>'}
       <div><span class="chip ${e.estado}">${esc(t('est.' + e.estado))}</span>
         <h3>${esc(e.banda.nombre)}</h3>
         <div class="muted">${esc(t('temasN', { n: e.temas.length }))} · ${new Date(e.creado).toLocaleDateString(L)}</div>

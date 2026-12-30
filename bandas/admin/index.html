@@ -81,7 +81,7 @@ function pintar() {
     const b = e.banda, redes = Object.entries(b.redes || {}).map(([k, v]) => `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(k)}</a>`).join(' · ');
     const st = e.stats ? Object.values(e.stats).reduce((a, s) => ({ p: a.p + s.partidas, e: a.e + s.escuchas }), { p: 0, e: 0 }) : null;
     return `<div class="card" data-id="${e.id}">
-      <div class="top"><img src="${esc(e.foto)}" alt="foto"><img src="${esc(e.tapa)}" alt="tapa">
+      <div class="top">${e.foto ? `<img src="${esc(e.foto)}" alt="foto">` : ''}${e.tapa ? `<img src="${esc(e.tapa)}" alt="tapa">` : ''}
         <div><span class="chip ${e.estado}">${esc(EST[e.estado] || e.estado)}</span>
           <h2>${esc(b.nombre)}</h2>
           <div class="muted">${esc([b.genero, b.ciudad, b.pais].filter(Boolean).join(' · '))} · ${esc(e.email)} · ${new Date(e.creado).toLocaleString()}</div>
@@ -90,7 +90,7 @@ function pintar() {
           ${st ? `<div class="muted">${st.p} partidas · ${st.e} escuchas</div>` : ''}
           ${e.motivo ? `<div class="muted"><b>Motivo:</b> ${esc(e.motivo)}</div>` : ''}
           ${e.error ? `<div class="err">${esc(e.error)}</div>` : ''}</div></div>
-      <div style="margin-top:10px">${e.temas.map(t => `<div class="tema"><div><b>${esc(t.titulo)}</b> ${t.explicito ? '<span class="exp">EXPLÍCITO</span>' : ''}</div><audio controls preload="none" src="${esc(t.url)}"></audio></div>`).join('')}</div>
+      <div style="margin-top:10px">${e.temas.map(t => `<div class="tema"><div><b>${esc(t.titulo)}</b> ${t.explicito ? '<span class="exp">EXPLÍCITO</span>' : ''}</div>${t.url ? `<audio controls preload="none" src="${esc(t.url)}"></audio>` : '<span style="opacity:.6;font-size:13px">archivo borrado</span>'}</div>`).join('')}</div>
       <div class="lic">Autorización aceptada: ${esc(e.licencia && e.licencia.fecha)} · ${esc(e.licencia && e.licencia.email)} · IP ${esc(e.licencia && e.licencia.ip)}</div>
       <div class="acc">
         ${['revision', 'rechazado', 'error', 'quitado'].includes(e.estado) ? '<button class="btn ok" data-a="aprobar">Aprobar y publicar</button>' : ''}
