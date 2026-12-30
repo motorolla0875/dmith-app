@@ -2,3 +2,4 @@
 voxelium-servidor/node_modules/
 *.log
 sitios/guias/
+bandas-servidor/node_modules/

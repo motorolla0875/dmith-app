@@ -1,0 +1,1 @@
+{ "name": "bandas-servidor", "private": true, "version": "1.0.0", "main": "server.js", "dependencies": { "busboy": "^1.6.0" } }

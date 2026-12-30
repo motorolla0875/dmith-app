@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bandas · Piano Game 3</title>
+<meta name="description" content="¿Tenés banda? Mandá tus temas y que miles de personas los jueguen en Piano Game 3.">
+<link rel="icon" href="https://motorolla0875.github.io/piano-game-3/img/icon-180.png">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root { --bg:#09041c; --card:rgba(26,12,58,.72); --line:rgba(255,255,255,.12); --pink:#ff3df0; --cyan:#3cf0ff; --gold:#ffc93a; --txt:#f4efff; --mut:#b9add9; --ok:#4dff9a; --bad:#ff5a7a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--txt); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { min-height: 100vh; background: radial-gradient(900px 520px at 85% -10%, rgba(255,61,240,.28), transparent 60%), radial-gradient(800px 500px at -10% 30%, rgba(60,240,255,.16), transparent 60%), var(--bg); }
+a { color: var(--cyan); }
+.wrap { width: min(100% - 32px, 760px); margin: 0 auto; padding: 28px 0 80px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+header img.logo { height: 54px; }
+.lang { display: flex; gap: 4px; }
+.lang button { background: none; border: 1px solid var(--line); color: var(--mut); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.lang button.on { color: #160733; background: var(--cyan); border-color: var(--cyan); }
+h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.05; margin: 34px 0 12px; letter-spacing: -.5px; }
+h1 b { color: var(--pink); text-shadow: 0 0 24px rgba(255,61,240,.55); font-weight: 800; }
+.lead { color: var(--mut); font-size: 18px; max-width: 36em; margin: 0 0 26px; }
+.pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 28px; }
+.paso { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.paso i { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-style: normal; font-weight: 800; color: #160733; background: var(--cyan); margin-bottom: 6px; }
+.paso p { margin: 0; font-size: 14.5px; }
+.card { background: var(--card); border: 1.5px solid rgba(255,61,240,.4); border-radius: 22px; padding: 22px; box-shadow: 0 0 30px rgba(255,61,240,.12); backdrop-filter: blur(6px); }
+.card + .card { margin-top: 16px; }
+.center { text-align: center; }
+.muted { color: var(--mut); font-size: 14px; }
+.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 999px; padding: 12px 22px; font: inherit; font-weight: 800; cursor: pointer; color: #160733; background: linear-gradient(180deg, #8ff8ff, #3cd8f0); box-shadow: 0 0 18px rgba(60,240,255,.5); }
+.btn.pink { color: #fff; background: linear-gradient(180deg, #ff6af5, #c41fd8); box-shadow: 0 0 18px rgba(255,61,240,.55); }
+.btn.ghost { color: var(--txt); background: rgba(255,255,255,.06); box-shadow: none; border: 1px solid var(--line); }
+.btn:disabled { opacity: .5; cursor: default; }
+.user { display: flex; align-items: center; gap: 10px; }
+.user img { width: 34px; height: 34px; border-radius: 50%; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+label { display: block; font-weight: 700; font-size: 14px; margin: 14px 0 6px; }
+input[type=text], input[type=url], select, textarea { width: 100%; background: rgba(9,4,28,.7); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; color: var(--txt); font: inherit; }
+input:focus, select:focus, textarea:focus, .btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+textarea { min-height: 96px; resize: vertical; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.drop { position: relative; display: grid; place-items: center; text-align: center; aspect-ratio: 4/3; border: 1.5px dashed rgba(60,240,255,.5); border-radius: 16px; background: rgba(60,240,255,.05) center/cover no-repeat; cursor: pointer; padding: 10px; font-size: 14px; color: var(--mut); }
+.drop.has span { display: none; }
+.drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.tema { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px 10px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 14px; margin-top: 8px; background: rgba(9,4,28,.45); }
+.tema .n { font-weight: 800; color: var(--cyan); text-align: center; }
+.tema .file { grid-column: 2 / 4; font-size: 13.5px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tema .x { background: none; border: none; color: var(--mut); font-size: 20px; cursor: pointer; }
+.tema label.chk { grid-column: 2 / 4; margin: 0; font-weight: 500; }
+.chk { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; cursor: pointer; }
+.chk input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--pink); flex: none; }
+.lic { font-size: 13.5px; color: var(--mut); background: rgba(9,4,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 18px; }
+.bar { height: 10px; border-radius: 10px; background: rgba(255,255,255,.1); overflow: hidden; margin-top: 12px; display: none; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--pink), var(--cyan)); }
+.err { color: var(--bad); font-weight: 700; margin-top: 10px; min-height: 1.5em; }
+.envio { display: grid; grid-template-columns: 74px 1fr; gap: 14px; align-items: start; }
+.envio img { width: 74px; height: 74px; border-radius: 12px; object-fit: cover; background: #1a1030; }
+.chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 800; margin: 2px 0 6px; }
+.chip.revision, .chip.procesando { color: #2a1500; background: var(--gold); }
+.chip.aprobado { color: #052a14; background: var(--ok); }
+.chip.rechazado, .chip.error { color: #fff; background: var(--bad); }
+.chip.quitado { color: var(--txt); background: rgba(255,255,255,.18); }
+.envio h3 { margin: 0; font-size: 19px; }
+.envio ul { margin: 6px 0 0; padding-left: 18px; color: var(--mut); font-size: 14px; }
+.stores { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.hidden { display: none !important; }
+footer { margin-top: 30px; text-align: center; color: var(--mut); font-size: 13px; }
+@media (max-width: 560px) { .pasos, .grid2 { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="https://motorolla0875.github.io/piano-game-3/img/logo.png" alt="Piano Game 3">
+    <div class="lang" id="lang"></div>
+  </header>
+
+  <h1 data-t="h1"></h1>
+  <p class="lead" data-t="lead"></p>
+  <div class="pasos">
+    <div class="paso"><i>1</i><p data-t="p1"></p></div>
+    <div class="paso"><i>2</i><p data-t="p2"></p></div>
+    <div class="paso"><i>3</i><p data-t="p3"></p></div>
+  </div>
+
+  <!-- sin sesión -->
+  <section id="vLogin" class="card center hidden">
+    <p data-t="loginTxt" style="margin-top:0"></p>
+    <div id="gbtn" style="display:inline-block"></div>
+    <p id="pronto" class="muted hidden" data-t="pronto"></p>
+  </section>
+
+  <!-- panel de la banda -->
+  <section id="vPanel" class="hidden">
+    <div class="card row">
+      <div class="user"><img id="uFoto" alt=""><div><b id="uNombre"></b><div class="muted" id="uMail"></div></div></div>
+      <div class="row" style="gap:8px"><a id="aAdmin" class="btn ghost hidden" href="admin/" data-t="admin"></a><button class="btn ghost" id="bSalir" data-t="salir"></button></div>
+    </div>
+    <div id="envios"></div>
+    <div class="card center" id="cNuevo"><p data-t="nuevoTxt" style="margin-top:0"></p><button class="btn pink" id="bNuevo" data-t="nuevo"></button></div>
+  </section>
+
+  <!-- formulario -->
+  <form id="vForm" class="card hidden" novalidate>
+    <div class="row"><h2 style="margin:0" data-t="fTit"></h2><button type="button" class="btn ghost" id="bCancelar" data-t="cancelar"></button></div>
+    <div class="grid2">
+      <div><label for="fNombre" data-t="fNombre"></label><input type="text" id="fNombre" maxlength="60" required></div>
+      <div><label for="fGenero" data-t="fGenero"></label><input type="text" id="fGenero" maxlength="40" placeholder="Rock, Pop, Indie…"></div>
+      <div><label for="fCiudad" data-t="fCiudad"></label><input type="text" id="fCiudad" maxlength="60"></div>
+      <div><label for="fPais" data-t="fPais"></label><input type="text" id="fPais" maxlength="40"></div>
+    </div>
+    <label for="fIntegrantes" data-t="fIntegrantes"></label><input type="text" id="fIntegrantes" maxlength="300">
+    <label for="fBio" data-t="fBio"></label><textarea id="fBio" maxlength="900"></textarea>
+    <div class="imgs">
+      <div><label data-t="fFoto"></label><div class="drop" id="dFoto"><span data-t="elegirImg"></span><input type="file" id="fFoto" accept="image/jpeg,image/png,image/webp"></div></div>
+      <div><label data-t="fTapa"></label><div class="drop" id="dTapa"><span data-t="elegirImg"></span><input type="file" id="fTapa" accept="image/jpeg,image/png,image/webp"></div></div>
+    </div>
+    <label data-t="fTemas"></label>
+    <p class="muted" style="margin:0" data-t="fTemasTxt"></p>
+    <div id="temas"></div>
+    <button type="button" class="btn ghost" id="bAddTema" style="margin-top:10px" data-t="addTema"></button>
+    <input type="file" id="fMp3" accept="audio/mpeg,.mp3" multiple class="hidden">
+    <label data-t="fRedes"></label>
+    <div class="grid2" id="redes"></div>
+    <div class="lic" id="licTxt"></div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="fAcepto"><span data-t="acepto"></span></label>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="err" id="err" role="alert"></div>
+    <div class="center"><button class="btn pink" id="bEnviar" type="submit" data-t="enviar"></button></div>
+  </form>
+
+  <footer><span data-t="pie"></span> · <a href="https://motorolla0875.github.io/piano-game-3/privacy/" data-t="priv"></a></footer>
+</div>
+
+<script>
+const T = {
+  es: { h1: '¿Tenés banda? <b>Que miles la jueguen.</b>', lead: 'Mandanos tus temas y los convertimos en niveles de guitarra dentro de Piano Game 3. Gratis, sin exclusividad y con tus redes a la vista de cada jugador.',
+    p1: 'Entrás con Google y mandás tus temas en mp3, con foto y tapa.', p2: 'Los escuchamos. Te avisamos por mail si se aprueban.', p3: 'Tu disco aparece en el juego, listo para jugar y escuchar.',
+    loginTxt: 'Para mandar temas y ver el estado de tus envíos, entrá con tu cuenta de Google.', pronto: 'El envío de temas se abre muy pronto.',
+    salir: 'Salir', admin: 'Panel admin', nuevoTxt: '¿Tenés temas nuevos para el juego?', nuevo: 'Mandar temas',
+    fTit: 'Mandar temas', cancelar: 'Cancelar', fNombre: 'Nombre de la banda', fGenero: 'Género', fCiudad: 'Ciudad', fPais: 'País', fIntegrantes: 'Integrantes (opcional)', fBio: 'Contá quiénes son (biografía corta)',
+    fFoto: 'Foto de la banda', fTapa: 'Tapa del disco', elegirImg: 'Tocá para elegir una imagen', fTemas: 'Temas (mp3)', fTemasTxt: 'De 1 a 12 temas, hasta 30 MB cada uno. Poné el nombre de cada tema.',
+    addTema: '+ Agregar temas', titulo: 'Nombre del tema', explicito: 'Tiene letra explícita (insultos o contenido para adultos)', fRedes: 'Redes y links (opcional)',
+    lic: 'Al enviar, confirmás que tu banda es dueña de estos temas (letra, música y grabación) o tiene permiso de todos sus autores, y que autorizás a dmith games a usarlos gratis dentro de Piano Game 3 y en su promoción, mostrando el nombre de la banda y sus redes. La autorización no es exclusiva: los temas siguen siendo tuyos y podés pedir que los saquemos cuando quieras desde este panel.',
+    acepto: 'Somos los dueños de estos temas y acepto la autorización de arriba.', enviar: 'Enviar temas', enviando: 'Subiendo… {p}%',
+    eNombre: 'Poné el nombre de la banda.', eTemas: 'Agregá al menos un tema en mp3.', eTit: 'Poné el nombre de todos los temas.', eAcepto: 'Tenés que aceptar la autorización para enviar.', eMax: 'Máximo 12 temas.', eGrande: 'Algún archivo es demasiado grande (máximo 30 MB por tema, 10 MB por imagen).', eMp3: 'Los temas tienen que ser mp3.', ePend: 'Ya tenés 3 envíos en revisión. Esperá la respuesta antes de mandar más.', eRed: 'No se pudo enviar. Revisá tu conexión y probá de nuevo.',
+    est: { revision: 'En revisión', procesando: 'Preparando niveles', aprobado: 'Aprobado', rechazado: 'No aprobado', error: 'En revisión', quitado: 'Quitado del juego' },
+    msg: { revision: 'Recibimos tus temas y los estamos escuchando. Te avisamos por mail.', procesando: '¡Aprobado! Estamos armando los niveles de guitarra, en unos minutos aparece en el juego.', aprobado: '¡Tu disco ya está en Piano Game 3! Compartilo con tus seguidores.', rechazado: 'Esta vez no lo pudimos aprobar.', error: 'Recibimos tus temas y los estamos escuchando.', quitado: 'Estos temas ya no aparecen en el juego.' },
+    motivo: 'Motivo: ', temasN: '{n} temas', quitar: 'Sacar del juego', quitarQ: '¿Seguro que querés sacar estos temas del juego?', jugadas: '{p} partidas · {e} escuchas', bajar: 'Descargá el juego:', pie: 'Piano Game 3 · dmith games', priv: 'Privacidad' },
+  en: { h1: 'Got a band? <b>Let thousands play it.</b>', lead: 'Send us your songs and we turn them into guitar levels inside Piano Game 3. Free, non-exclusive, with your socials shown to every player.',
+    p1: 'Sign in with Google and send your songs as mp3, with a band photo and cover.', p2: 'We listen to them and email you if they are approved.', p3: 'Your album shows up in the game, ready to play and listen.',
+    loginTxt: 'Sign in with your Google account to send songs and check the status of your submissions.', pronto: 'Song submissions open very soon.',
+    salir: 'Sign out', admin: 'Admin panel', nuevoTxt: 'Got new songs for the game?', nuevo: 'Send songs',
+    fTit: 'Send songs', cancelar: 'Cancel', fNombre: 'Band name', fGenero: 'Genre', fCiudad: 'City', fPais: 'Country', fIntegrantes: 'Members (optional)', fBio: 'Tell us who you are (short bio)',
+    fFoto: 'Band photo', fTapa: 'Album cover', elegirImg: 'Tap to choose an image', fTemas: 'Songs (mp3)', fTemasTxt: '1 to 12 songs, up to 30 MB each. Add the title of each song.',
+    addTema: '+ Add songs', titulo: 'Song title', explicito: 'Has explicit lyrics (swearing or adult content)', fRedes: 'Socials and links (optional)',
+    lic: 'By sending, you confirm that your band owns these songs (lyrics, music and recording) or has permission from all their authors, and that you allow dmith games to use them for free inside Piano Game 3 and in its promotion, showing the band name and socials. This permission is non-exclusive: the songs are still yours and you can ask us to remove them at any time from this panel.',
+    acepto: 'We own these songs and I accept the permission above.', enviar: 'Send songs', enviando: 'Uploading… {p}%',
+    eNombre: 'Enter the band name.', eTemas: 'Add at least one mp3 song.', eTit: 'Enter the title of every song.', eAcepto: 'You need to accept the permission to send.', eMax: 'Maximum 12 songs.', eGrande: 'A file is too large (max 30 MB per song, 10 MB per image).', eMp3: 'Songs must be mp3.', ePend: 'You already have 3 submissions in review. Please wait for an answer before sending more.', eRed: 'It could not be sent. Check your connection and try again.',
+    est: { revision: 'In review', procesando: 'Preparing levels', aprobado: 'Approved', rechazado: 'Not approved', error: 'In review', quitado: 'Removed from the game' },
+    msg: { revision: 'We got your songs and we are listening to them. We will email you.', procesando: 'Approved! We are building the guitar levels, it will appear in the game in a few minutes.', aprobado: 'Your album is now in Piano Game 3! Share it with your fans.', rechazado: 'We could not approve it this time.', error: 'We got your songs and we are listening to them.', quitado: 'These songs no longer appear in the game.' },
+    motivo: 'Reason: ', temasN: '{n} songs', quitar: 'Remove from the game', quitarQ: 'Are you sure you want to remove these songs from the game?', jugadas: '{p} plays · {e} listens', bajar: 'Get the game:', pie: 'Piano Game 3 · dmith games', priv: 'Privacy' },
+  pt: { h1: 'Tem banda? <b>Deixe milhares jogarem.</b>', lead: 'Mande suas músicas e nós as transformamos em fases de guitarra no Piano Game 3. Grátis, sem exclusividade e com suas redes visíveis para cada jogador.',
+    p1: 'Entre com o Google e mande suas músicas em mp3, com foto e capa.', p2: 'Nós ouvimos e avisamos por e-mail se forem aprovadas.', p3: 'Seu álbum aparece no jogo, pronto para jogar e ouvir.',
+    loginTxt: 'Entre com sua conta do Google para mandar músicas e ver o status dos seus envios.', pronto: 'O envio de músicas abre muito em breve.',
+    salir: 'Sair', admin: 'Painel admin', nuevoTxt: 'Tem músicas novas para o jogo?', nuevo: 'Mandar músicas',
+    fTit: 'Mandar músicas', cancelar: 'Cancelar', fNombre: 'Nome da banda', fGenero: 'Gênero', fCiudad: 'Cidade', fPais: 'País', fIntegrantes: 'Integrantes (opcional)', fBio: 'Conte quem vocês são (bio curta)',
+    fFoto: 'Foto da banda', fTapa: 'Capa do álbum', elegirImg: 'Toque para escolher uma imagem', fTemas: 'Músicas (mp3)', fTemasTxt: 'De 1 a 12 músicas, até 30 MB cada. Coloque o nome de cada música.',
+    addTema: '+ Adicionar músicas', titulo: 'Nome da música', explicito: 'Tem letra explícita (palavrões ou conteúdo adulto)', fRedes: 'Redes e links (opcional)',
+    lic: 'Ao enviar, você confirma que sua banda é dona destas músicas (letra, música e gravação) ou tem permissão de todos os autores, e que autoriza a dmith games a usá-las gratuitamente no Piano Game 3 e na sua divulgação, mostrando o nome da banda e suas redes. A autorização não é exclusiva: as músicas continuam sendo suas e você pode pedir para removê-las quando quiser neste painel.',
+    acepto: 'Somos donos destas músicas e aceito a autorização acima.', enviar: 'Enviar músicas', enviando: 'Enviando… {p}%',
+    eNombre: 'Coloque o nome da banda.', eTemas: 'Adicione pelo menos uma música em mp3.', eTit: 'Coloque o nome de todas as músicas.', eAcepto: 'Você precisa aceitar a autorização para enviar.', eMax: 'Máximo 12 músicas.', eGrande: 'Algum arquivo é grande demais (máx. 30 MB por música, 10 MB por imagem).', eMp3: 'As músicas precisam ser mp3.', ePend: 'Você já tem 3 envios em análise. Aguarde a resposta antes de mandar mais.', eRed: 'Não foi possível enviar. Verifique sua conexão e tente de novo.',
+    est: { revision: 'Em análise', procesando: 'Preparando fases', aprobado: 'Aprovado', rechazado: 'Não aprovado', error: 'Em análise', quitado: 'Removido do jogo' },
+    msg: { revision: 'Recebemos suas músicas e estamos ouvindo. Avisaremos por e-mail.', procesando: 'Aprovado! Estamos montando as fases de guitarra, em poucos minutos aparece no jogo.', aprobado: 'Seu álbum já está no Piano Game 3! Compartilhe com seus fãs.', rechazado: 'Desta vez não pudemos aprovar.', error: 'Recebemos suas músicas e estamos ouvindo.', quitado: 'Estas músicas não aparecem mais no jogo.' },
+    motivo: 'Motivo: ', temasN: '{n} músicas', quitar: 'Remover do jogo', quitarQ: 'Tem certeza que quer remover estas músicas do jogo?', jugadas: '{p} partidas · {e} escutas', bajar: 'Baixe o jogo:', pie: 'Piano Game 3 · dmith games', priv: 'Privacidade' }
+};
+const API = '/api/bandas';
+const $ = s => document.querySelector(s);
+const qs = new URLSearchParams(location.search);
+let L = (qs.get('l') || localStorage.getItem('bl') || navigator.language || 'es').slice(0, 2); if (!T[L]) L = 'en';
+const t = (k, v) => { let s = k.split('.').reduce((o, x) => o && o[x], T[L]) || k; if (v) for (const x in v) s = s.replace('{' + x + '}', v[x]); return s; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const REDES = ['spotify', 'youtube', 'instagram', 'facebook', 'soundcloud', 'bandcamp', 'tiktok', 'web'];
+const RN = { spotify: 'Spotify', youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', soundcloud: 'SoundCloud', bandcamp: 'Bandcamp', tiktok: 'TikTok', web: 'Web' };
+let YO = null, CID = '', temas = [];
+
+function pintarTextos() {
+  document.documentElement.lang = L;
+  document.querySelectorAll('[data-t]').forEach(e => { const k = e.dataset.t; if (k === 'h1') e.innerHTML = t(k); else e.textContent = t(k); });
+  $('#licTxt').textContent = t('lic');
+  $('#lang').innerHTML = ['es', 'en', 'pt'].map(x => `<button type="button" class="${x === L ? 'on' : ''}" data-l="${x}">${x.toUpperCase()}</button>`).join('');
+  $('#lang').querySelectorAll('button').forEach(b => b.onclick = () => { L = b.dataset.l; localStorage.setItem('bl', L); pintarTextos(); if (YO) pintarPanel(); pintarTemas(); });
+  $('#redes').innerHTML = REDES.map(r => `<div><label for="r_${r}" style="font-weight:500">${RN[r]}</label><input type="url" id="r_${r}" placeholder="https://"></div>`).join('');
+}
+async function api(path, opts) { const r = await fetch(API + path, Object.assign({ credentials: 'same-origin' }, opts || {})); return r.json().catch(() => ({})); }
+
+function mostrar(v) { ['#vLogin', '#vPanel', '#vForm'].forEach(s => $(s).classList.toggle('hidden', s !== v)); }
+async function cargar() {
+  const c = await api('/config'); CID = c.googleClientId || '';
+  const r = await api('/yo'); YO = r.usuario ? r : null;
+  if (!YO) { mostrar('#vLogin'); botonGoogle(); return; }
+  pintarPanel(); mostrar('#vPanel');
+}
+function botonGoogle() {
+  if (!CID) { $('#pronto').classList.remove('hidden'); return; }
+  const go = () => {
+    if (!window.google || !google.accounts) return setTimeout(go, 200);
+    google.accounts.id.initialize({ client_id: CID, callback: async resp => {
+      const r = await api('/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: resp.credential }) });
+      if (r.ok) cargar(); else alert(r.error === 'bloqueado' ? 'Cuenta bloqueada.' : 'No se pudo entrar.');
+    } });
+    google.accounts.id.renderButton($('#gbtn'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', locale: L });
+  };
+  go();
+}
+function pintarPanel() {
+  const u = YO.usuario;
+  $('#uFoto').src = u.foto || ''; $('#uNombre').textContent = u.nombre; $('#uMail').textContent = u.email;
+  $('#aAdmin').classList.toggle('hidden', !u.admin);
+  $('#envios').innerHTML = (YO.envios || []).map(e => {
+    const st = e.stats ? Object.values(e.stats).reduce((a, s) => ({ p: a.p + s.partidas, e: a.e + s.escuchas }), { p: 0, e: 0 }) : null;
+    return `<div class="card envio">
+      <img src="${esc(e.tapa || e.foto)}" alt="">
+      <div><span class="chip ${e.estado}">${esc(t('est.' + e.estado))}</span>
+        <h3>${esc(e.banda.nombre)}</h3>
+        <div class="muted">${esc(t('temasN', { n: e.temas.length }))} · ${new Date(e.creado).toLocaleDateString(L)}</div>
+        <p style="margin:8px 0 0">${esc(t('msg.' + e.estado))}${e.estado === 'rechazado' && e.motivo ? '<br><b>' + esc(t('motivo')) + '</b>' + esc(e.motivo) : ''}</p>
+        ${st && e.estado === 'aprobado' ? `<p class="muted" style="margin:6px 0 0">${esc(t('jugadas', { p: st.p, e: st.e }))}</p>` : ''}
+        <ul>${e.temas.map(x => `<li>${esc(x.titulo)}</li>`).join('')}</ul>
+        ${e.estado === 'aprobado' ? `<p class="muted" style="margin:10px 0 0">${esc(t('bajar'))}</p><div class="stores">
+          <a class="btn" href="https://apps.apple.com/app/id6853229339" target="_blank" rel="noopener">App Store</a>
+          <a class="btn" href="https://play.google.com/store/apps/details?id=music.games.piano3" target="_blank" rel="noopener">Google Play</a>
+          <button class="btn ghost" data-quitar="${e.id}">${esc(t('quitar'))}</button></div>` : ''}
+      </div></div>`;
+  }).join('');
+  $('#envios').querySelectorAll('[data-quitar]').forEach(b => b.onclick = async () => { if (!confirm(t('quitarQ'))) return; await api('/quitar/' + b.dataset.quitar, { method: 'POST' }); cargar(); });
+  if ((YO.envios || []).some(e => e.estado === 'procesando')) setTimeout(cargar, 15000);
+}
+
+// ----- formulario -----
+function pintarTemas() {
+  $('#temas').innerHTML = temas.map((x, i) => `<div class="tema"><span class="n">${i + 1}</span>
+    <input type="text" maxlength="70" placeholder="${esc(t('titulo'))}" value="${esc(x.titulo)}" data-i="${i}" aria-label="${esc(t('titulo'))} ${i + 1}">
+    <button type="button" class="x" data-x="${i}" aria-label="✕">✕</button>
+    <span class="file">🎵 ${esc(x.file.name)} · ${(x.file.size / 1048576).toFixed(1)} MB</span>
+    <label class="chk"><input type="checkbox" data-e="${i}" ${x.explicito ? 'checked' : ''}><span>${esc(t('explicito'))}</span></label></div>`).join('');
+  $('#temas').querySelectorAll('input[type=text]').forEach(inp => inp.oninput = () => { temas[+inp.dataset.i].titulo = inp.value; });
+  $('#temas').querySelectorAll('[data-e]').forEach(c => c.onchange = () => { temas[+c.dataset.e].explicito = c.checked; });
+  $('#temas').querySelectorAll('[data-x]').forEach(b => b.onclick = () => { temas.splice(+b.dataset.x, 1); pintarTemas(); });
+  $('#bAddTema').disabled = temas.length >= 12;
+}
+$('#bAddTema').onclick = () => $('#fMp3').click();
+$('#fMp3').onchange = () => {
+  for (const f of $('#fMp3').files) { if (temas.length >= 12) break; temas.push({ file: f, titulo: f.name.replace(/\.mp3$/i, '').replace(/^\d+[\s._-]*/, '').replace(/[_]+/g, ' ').trim(), explicito: false }); }
+  $('#fMp3').value = ''; pintarTemas();
+};
+for (const [inp, box] of [['#fFoto', '#dFoto'], ['#fTapa', '#dTapa']]) $(inp).onchange = () => { const f = $(inp).files[0]; const d = $(box); if (f) { d.style.backgroundImage = `url(${URL.createObjectURL(f)})`; d.classList.add('has'); } else { d.style.backgroundImage = ''; d.classList.remove('has'); } };
+$('#bNuevo').onclick = () => { temas = []; $('#vForm').reset(); ['#dFoto', '#dTapa'].forEach(s => { $(s).style.backgroundImage = ''; $(s).classList.remove('has'); }); pintarTemas(); $('#err').textContent = ''; mostrar('#vForm'); window.scrollTo(0, 0); };
+$('#bCancelar').onclick = () => mostrar('#vPanel');
+$('#bSalir').onclick = async () => { await api('/salir', { method: 'POST' }); YO = null; cargar(); };
+$('#vForm').onsubmit = ev => {
+  ev.preventDefault(); const err = $('#err'); err.textContent = '';
+  if (!$('#fNombre').value.trim()) return err.textContent = t('eNombre');
+  if (!temas.length) return err.textContent = t('eTemas');
+  if (temas.some(x => !x.titulo.trim())) return err.textContent = t('eTit');
+  if (temas.some(x => x.file.size > 30 * 1048576)) return err.textContent = t('eGrande');
+  if (!$('#fAcepto').checked) return err.textContent = t('eAcepto');
+  const fd = new FormData();
+  [['nombre', '#fNombre'], ['genero', '#fGenero'], ['ciudad', '#fCiudad'], ['pais', '#fPais'], ['integrantes', '#fIntegrantes'], ['bio', '#fBio']].forEach(([k, s]) => fd.append(k, $(s).value));
+  REDES.forEach(r => fd.append('r_' + r, $('#r_' + r).value.trim()));
+  fd.append('idioma', L); fd.append('acepto', 'si'); fd.append('licencia_texto', t('lic') + ' | ' + t('acepto'));
+  temas.forEach((x, i) => { fd.append('titulo_tema' + (i + 1), x.titulo.trim()); fd.append('explicito_tema' + (i + 1), x.explicito ? 'si' : 'no'); });
+  if ($('#fFoto').files[0]) fd.append('foto', $('#fFoto').files[0]);
+  if ($('#fTapa').files[0]) fd.append('tapa', $('#fTapa').files[0]);
+  temas.forEach((x, i) => fd.append('tema' + (i + 1), x.file, x.file.name));
+  const btn = $('#bEnviar'), bar = $('#bar'); btn.disabled = true; bar.style.display = 'block';
+  const xhr = new XMLHttpRequest(); xhr.open('POST', API + '/envio'); xhr.withCredentials = true;
+  xhr.upload.onprogress = e => { if (e.lengthComputable) { const p = Math.round(e.loaded / e.total * 100); bar.firstElementChild.style.width = p + '%'; btn.textContent = t('enviando', { p }); } };
+  xhr.onload = () => {
+    btn.disabled = false; btn.textContent = t('enviar'); bar.style.display = 'none';
+    let r = {}; try { r = JSON.parse(xhr.responseText); } catch (e) {}
+    if (xhr.status === 200 && r.ok) { cargar(); window.scrollTo(0, 0); return; }
+    err.textContent = ({ grande: t('eGrande'), mp3: t('eMp3'), pendientes: t('ePend'), licencia: t('eAcepto'), faltan: t('eTemas') })[r.error] || t('eRed');
+  };
+  xhr.onerror = () => { btn.disabled = false; btn.textContent = t('enviar'); bar.style.display = 'none'; err.textContent = t('eRed'); };
+  xhr.send(fd);
+};
+pintarTextos(); cargar();
+</script>
+</body>
+</html>
