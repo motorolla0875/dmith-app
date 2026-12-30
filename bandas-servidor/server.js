@@ -68,6 +68,8 @@ function verificarGoogle(credential) {
 
 // lo que ve la banda de su envío (sin datos internos)
 // borra del disco todos los archivos de un envío (originales y publicados); queda solo el registro
+// nombre de la imagen para compartir: cambiarlo cuando cambia el diseño, así se rehacen todas y no queda la vieja en caché
+const COMPARTIR = "compartir2.jpg";
 function borrarArchivos(e, tambienPublicos) {
   try { fs.rmSync(path.join(PRIV, "envios", e.id), { recursive: true, force: true }); } catch (x) {}
   if (tambienPublicos && e.publicadoId) { try { fs.rmSync(path.join(PUB, e.publicadoId), { recursive: true, force: true }); } catch (x) {} }
@@ -187,7 +189,7 @@ async function publicar(e) {
     const foto = await img(e.foto, "foto.jpg", 1000), tapa = await img(e.tapa, "tapa.jpg", 700);
     // imagen para que la banda comparta en Instagram (no frena la publicación si falla)
     const base = tapa || foto;
-    if (base) { const rc = await correr(PY, [path.join(__dirname, "compartir.py"), path.join(out, base), path.join(out, "compartir.jpg"), e.banda.nombre, e.banda.idioma || "es"]); e.compartir = rc.code === 0 ? "compartir.jpg" : ""; }
+    if (base) { const rc = await correr(PY, [path.join(__dirname, "compartir.py"), path.join(out, base), path.join(out, COMPARTIR), e.banda.nombre, e.banda.idioma || "es"]); e.compartir = rc.code === 0 ? COMPARTIR : ""; }
     for (const t of e.temas) {
       const mp3 = path.join(out, t.id + ".mp3");
       let r = await correr("ffmpeg", ["-y", "-nostdin", "-loglevel", "error", "-i", path.join(src, t.archivo), "-vn", "-ac", "2", "-ar", "44100", "-b:a", "128k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", mp3]);
@@ -322,12 +324,13 @@ http.createServer(async (req, res) => {
   try { let n = 0; for (const e of Object.values(db.envios)) if ((e.estado === "quitado" || e.estado === "rechazado") && !e.borrado) { borrarArchivos(e, true); n++; } if (n) guardar(); } catch (e) {}
   // si se reinició a mitad de una publicación, la retoma
   for (const e of Object.values(db.envios)) if (e.estado === "procesando") publicar(e);
-  // bandas aprobadas antes de que existiera la imagen para compartir: se genera ahora
+  // bandas aprobadas sin la imagen para compartir (o con un diseño viejo): se genera ahora
   (async () => { for (const e of Object.values(db.envios)) {
-    if (e.estado !== "aprobado" || e.compartir || !e.publicadoId) continue;
+    if (e.estado !== "aprobado" || e.compartir === COMPARTIR || !e.publicadoId) continue;
     const dir = path.join(PUB, e.publicadoId), base = e.mediaTapa || e.mediaFoto; if (!base) continue;
-    const rc = await correr(PY, [path.join(__dirname, "compartir.py"), path.join(dir, base), path.join(dir, "compartir.jpg"), e.banda.nombre, e.banda.idioma || "es"]);
-    if (rc.code === 0) { e.compartir = "compartir.jpg"; guardar(); }
+    const viejo = e.compartir;
+    const rc = await correr(PY, [path.join(__dirname, "compartir.py"), path.join(dir, base), path.join(dir, COMPARTIR), e.banda.nombre, e.banda.idioma || "es"]);
+    if (rc.code === 0) { e.compartir = COMPARTIR; guardar(); if (viejo && viejo !== COMPARTIR) fs.rm(path.join(dir, viejo), () => {}); }
   } })();
   console.log("bandas en", PORT);
 });
