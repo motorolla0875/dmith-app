@@ -170,7 +170,11 @@ function armarLista() {
     if (!e.para) { b.name = e.banda.nombre; b.genre = e.banda.genero; b.bio = { [e.banda.idioma || "es"]: e.banda.bio }; b.links = e.banda.redes; }
     if (e.mediaFoto) b.photo = base + e.mediaFoto; if (e.mediaTapa) b.cover = base + e.mediaTapa;
     b.nueva = Math.max(b.nueva, e.publicado || 0);
-    for (const t of e.temas) if (!t.quitado) b.songs.push({ id: bid + "_" + e.id.slice(0, 4) + "_" + t.id, title: t.titulo, audio: base + t.id + ".mp3", chart: base + t.id + ".json", explicit: !!t.explicito });
+    for (const t of e.temas) {
+      if (t.quitado) continue;
+      let info = {}; try { const c = JSON.parse(fs.readFileSync(path.join(PUB, bid, t.id + ".json"), "utf8")); info = { dur: c.dur, bpm: c.bpm, phase: c.phase, nps: c.nps }; } catch (x) { continue; }
+      b.songs.push(Object.assign({ id: bid + "_" + e.id.slice(0, 4) + "_" + t.id, title: t.titulo, audio: base + t.id + ".mp3", chart: base + t.id + ".json", explicit: !!t.explicito }, info));
+    }
   }
   const lista = { v: 1, actualizado: Date.now(), bandas: Object.values(bandas).filter(b => b.songs.length) };
   const tmp = path.join(PUB, "lista.json.tmp"); fs.writeFileSync(tmp, JSON.stringify(lista)); fs.renameSync(tmp, path.join(PUB, "lista.json"));
