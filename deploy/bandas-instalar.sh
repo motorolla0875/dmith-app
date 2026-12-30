@@ -19,6 +19,7 @@ fi
 nginx -t && systemctl reload nginx && echo ">> nginx listo"
 cd /var/www/dmith-app/bandas-servidor
 npm install --omit=dev --no-audit --no-fund -s
+git checkout -- package-lock.json 2>/dev/null || true
 pm2 describe bandas >/dev/null 2>&1 && pm2 restart bandas || pm2 start server.js --name bandas
 pm2 save >/dev/null
 sleep 1
