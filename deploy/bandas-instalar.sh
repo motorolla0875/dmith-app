@@ -14,8 +14,9 @@ NG=/etc/nginx/sites-available/dmith.app
 if ! grep -q bandas-api.conf $NG; then
   cp $NG /root/dmith.app.nginx.bak
   sed -i 's#^\(\s*\)location /voxws {#\1include /var/www/dmith-app/deploy/bandas-api.conf;\n&#' $NG
-  if nginx -t; then systemctl reload nginx; echo ">> nginx listo"; else cp /root/dmith.app.nginx.bak $NG; echo ">> ERROR en nginx, dejé todo como estaba"; exit 1; fi
+  if ! nginx -t; then cp /root/dmith.app.nginx.bak $NG; echo ">> ERROR en nginx, dejé todo como estaba"; exit 1; fi
 fi
+nginx -t && systemctl reload nginx && echo ">> nginx listo"
 cd /var/www/dmith-app/bandas-servidor
 npm install --omit=dev --no-audit --no-fund -s
 pm2 describe bandas >/dev/null 2>&1 && pm2 restart bandas || pm2 start server.js --name bandas
