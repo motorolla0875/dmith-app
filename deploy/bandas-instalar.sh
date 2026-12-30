@@ -8,7 +8,7 @@ if [ ! -x /srv/bandas/venv/bin/python3 ]; then
   apt-get install -y -qq python3-venv >/dev/null 2>&1 || true
   python3 -m venv /srv/bandas/venv
 fi
-/srv/bandas/venv/bin/python3 -c "import librosa" 2>/dev/null || /srv/bandas/venv/bin/pip install -q numpy librosa soundfile
+/srv/bandas/venv/bin/python3 -c "import librosa, PIL" 2>/dev/null || /srv/bandas/venv/bin/pip install -q numpy librosa soundfile pillow
 [ -f /srv/bandas/privado/config.json ] || echo '{"googleClientId":"","admins":["dmith.builds@gmail.com"]}' > /srv/bandas/privado/config.json
 NG=/etc/nginx/sites-available/dmith.app
 if ! grep -q bandas-api.conf $NG; then

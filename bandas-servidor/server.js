@@ -71,7 +71,8 @@ function vistaEnvio(e, admin) {
   const v = { id: e.id, estado: e.estado, creado: e.creado, revisado: e.revisado || null, motivo: e.motivo || "", banda: e.banda,
     temas: e.temas.map(t => ({ id: t.id, titulo: t.titulo, explicito: !!t.explicito, url: "/api/bandas/archivo/" + e.id + "/" + t.archivo })),
     foto: e.foto ? "/api/bandas/archivo/" + e.id + "/" + e.foto : "", tapa: e.tapa ? "/api/bandas/archivo/" + e.id + "/" + e.tapa : "",
-    stats: e.stats || null, publicadoId: e.publicadoId || null };
+    stats: e.stats || null, publicadoId: e.publicadoId || null,
+    compartir: e.estado === "aprobado" && e.compartir && e.publicadoId ? MEDIA_URL + e.publicadoId + "/" + e.compartir : "" };
   if (admin) Object.assign(v, { email: e.email, licencia: e.licencia, error: e.error || "" });
   return v;
 }
@@ -178,6 +179,9 @@ async function publicar(e) {
       return r.code === 0 ? nombre : "";
     };
     const foto = await img(e.foto, "foto.jpg", 1000), tapa = await img(e.tapa, "tapa.jpg", 700);
+    // imagen para que la banda comparta en Instagram (no frena la publicación si falla)
+    const base = tapa || foto;
+    if (base) { const rc = await correr(PY, [path.join(__dirname, "compartir.py"), path.join(out, base), path.join(out, "compartir.jpg"), e.banda.nombre, e.banda.idioma || "es"]); e.compartir = rc.code === 0 ? "compartir.jpg" : ""; }
     for (const t of e.temas) {
       const mp3 = path.join(out, t.id + ".mp3");
       let r = await correr("ffmpeg", ["-y", "-nostdin", "-loglevel", "error", "-i", path.join(src, t.archivo), "-vn", "-ac", "2", "-ar", "44100", "-b:a", "128k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", mp3]);
@@ -310,5 +314,12 @@ http.createServer(async (req, res) => {
   try { armarLista(); } catch (e) {}
   // si se reinició a mitad de una publicación, la retoma
   for (const e of Object.values(db.envios)) if (e.estado === "procesando") publicar(e);
+  // bandas aprobadas antes de que existiera la imagen para compartir: se genera ahora
+  (async () => { for (const e of Object.values(db.envios)) {
+    if (e.estado !== "aprobado" || e.compartir || !e.publicadoId) continue;
+    const dir = path.join(PUB, e.publicadoId), base = e.mediaTapa || e.mediaFoto; if (!base) continue;
+    const rc = await correr(PY, [path.join(__dirname, "compartir.py"), path.join(dir, base), path.join(dir, "compartir.jpg"), e.banda.nombre, e.banda.idioma || "es"]);
+    if (rc.code === 0) { e.compartir = "compartir.jpg"; guardar(); }
+  } })();
   console.log("bandas en", PORT);
 });
