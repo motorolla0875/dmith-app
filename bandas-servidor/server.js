@@ -4,6 +4,7 @@
 const http = require("http"), https = require("https"), fs = require("fs"), path = require("path"), crypto = require("crypto");
 const { spawn } = require("child_process");
 const Busboy = require("busboy");
+let nodemailer = null; try { nodemailer = require("nodemailer"); } catch (e) {}
 
 const PORT = +process.env.PORT || 8870;
 const ROOT = process.env.BANDAS_DIR || "/srv/bandas";
@@ -75,6 +76,39 @@ function vistaEnvio(e, admin) {
   return v;
 }
 
+// ---------- mails (Gmail con contraseña de aplicación, guardada solo en config.json del servidor) ----------
+let transporte = null, transporteKey = "";
+function mailer() {
+  const c = cfg(); if (!nodemailer || !c.smtpUser || !c.smtpPass) return null;
+  const k = c.smtpUser + ":" + c.smtpPass.length;
+  if (!transporte || k !== transporteKey) { transporte = nodemailer.createTransport({ service: "gmail", auth: { user: c.smtpUser, pass: c.smtpPass } }); transporteKey = k; }
+  return transporte;
+}
+const escH = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function plantilla(titulo, cuerpo, boton, url) {
+  return `<div style="background:#09041c;padding:28px 12px;font-family:Arial,Helvetica,sans-serif"><div style="max-width:560px;margin:0 auto;background:#1a0c3a;border:1px solid #ff3df0;border-radius:18px;padding:26px;color:#f4efff">
+    <img src="https://motorolla0875.github.io/piano-game-3/img/logo.png" alt="Piano Game 3" style="height:50px"><h2 style="margin:18px 0 10px;color:#fff">${titulo}</h2>
+    <div style="font-size:15px;line-height:1.6;color:#d9cfff">${cuerpo}</div>
+    ${boton ? `<p style="margin:22px 0 4px"><a href="${url}" style="display:inline-block;background:#ff3df0;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">${boton}</a></p>` : ""}
+    <p style="font-size:12px;color:#8f84b8;margin-top:22px">Piano Game 3 · dmith games</p></div></div>`;
+}
+function enviarMail(para, asunto, html) {
+  const t = mailer(); if (!t || !para) return;
+  t.sendMail({ from: `"Piano Game 3" <${cfg().smtpUser}>`, to: para, subject: asunto, html }).catch(e => console.log("mail error", e.message));
+}
+const TM = {
+  es: { okA: "¡Tu disco ya está en Piano Game 3! 🎸", okT: "¡Aprobado!", okC: n => `Escuchamos los temas de <b>${n}</b> y ya están en Piano Game 3, listos para jugar y escuchar. ¡Compartilo con tus seguidores!<br><br>Descargá el juego: <a style="color:#3cf0ff" href="https://apps.apple.com/app/id6853229339">App Store</a> · <a style="color:#3cf0ff" href="https://play.google.com/store/apps/details?id=music.games.piano3">Google Play</a>`,
+    noA: "Sobre los temas que mandaste a Piano Game 3", noT: "Esta vez no lo pudimos aprobar", noC: (n, m) => `Escuchamos los temas de <b>${n}</b>, pero esta vez no los pudimos publicar.${m ? `<br><br><b>Motivo:</b> ${m}` : ""}<br><br>Podés corregirlo y volver a mandarlos cuando quieras.`, panel: "Ver mi panel" },
+  en: { okA: "Your album is now in Piano Game 3! 🎸", okT: "Approved!", okC: n => `We listened to <b>${n}</b>'s songs and they are now in Piano Game 3, ready to play and listen. Share it with your fans!<br><br>Get the game: <a style="color:#3cf0ff" href="https://apps.apple.com/app/id6853229339">App Store</a> · <a style="color:#3cf0ff" href="https://play.google.com/store/apps/details?id=music.games.piano3">Google Play</a>`,
+    noA: "About the songs you sent to Piano Game 3", noT: "We could not approve it this time", noC: (n, m) => `We listened to <b>${n}</b>'s songs, but we could not publish them this time.${m ? `<br><br><b>Reason:</b> ${m}` : ""}<br><br>You can fix it and send them again any time.`, panel: "Open my panel" },
+  pt: { okA: "Seu álbum já está no Piano Game 3! 🎸", okT: "Aprovado!", okC: n => `Ouvimos as músicas de <b>${n}</b> e elas já estão no Piano Game 3, prontas para jogar e ouvir. Compartilhe com seus fãs!<br><br>Baixe o jogo: <a style="color:#3cf0ff" href="https://apps.apple.com/app/id6853229339">App Store</a> · <a style="color:#3cf0ff" href="https://play.google.com/store/apps/details?id=music.games.piano3">Google Play</a>`,
+    noA: "Sobre as músicas que você enviou ao Piano Game 3", noT: "Desta vez não pudemos aprovar", noC: (n, m) => `Ouvimos as músicas de <b>${n}</b>, mas desta vez não pudemos publicá-las.${m ? `<br><br><b>Motivo:</b> ${m}` : ""}<br><br>Você pode corrigir e enviar de novo quando quiser.`, panel: "Abrir meu painel" }
+};
+const tm = e => TM[(e.banda && e.banda.idioma) || "es"] || TM.en;
+function mailAprobado(e) { const t = tm(e), l = (e.banda.idioma || "es"); enviarMail(e.email, t.okA, plantilla(t.okT, t.okC(escH(e.banda.nombre)), t.panel, "https://dmith.app/bandas/?l=" + l)); }
+function mailRechazado(e) { const t = tm(e), l = (e.banda.idioma || "es"); enviarMail(e.email, t.noA, plantilla(t.noT, t.noC(escH(e.banda.nombre), escH(e.motivo)), t.panel, "https://dmith.app/bandas/?l=" + l)); }
+function mailAdmin(asunto, cuerpo) { enviarMail(ADMINS().join(","), asunto, plantilla(asunto, cuerpo, "Abrir panel de aprobación", "https://dmith.app/bandas/admin/")); }
+
 // ---------- recibir un envío (multipart) ----------
 function recibirEnvio(req, u) {
   return new Promise((ok, no) => {
@@ -120,6 +154,7 @@ function recibirEnvio(req, u) {
         para: limpio(campos.para, 20) // id de una banda ya publicada (si manda más temas)
       };
       db.envios[eid] = e; guardar(); ok(e);
+      mailAdmin("🎸 Nueva banda para revisar: " + nombre, `<b>${escH(nombre)}</b> (${escH([e.banda.genero, e.banda.ciudad, e.banda.pais].filter(Boolean).join(" · "))}) mandó ${e.temas.length} tema(s).<br>Cuenta: ${escH(u.email)}${e.temas.some(t => t.explicito) ? "<br><b>Ojo: marcó letra explícita.</b>" : ""}`);
     });
     req.pipe(bb);
   });
@@ -155,7 +190,8 @@ async function publicar(e) {
     }
     e.publicadoId = bid; e.estado = "aprobado"; e.revisado = e.revisado || Date.now(); e.publicado = Date.now();
     e.mediaFoto = foto; e.mediaTapa = tapa; guardar(); armarLista();
-  } catch (err) { e.estado = "error"; e.error = String(err.message || err).slice(0, 800); guardar(); }
+    if (!e.mailOk) { e.mailOk = true; guardar(); mailAprobado(e); }
+  } catch (err) { e.estado = "error"; e.error = String(err.message || err).slice(0, 800); guardar(); mailAdmin("⚠️ Error al publicar " + e.banda.nombre, escH(e.error)); }
   publicando.delete(e.id);
 }
 
@@ -257,14 +293,15 @@ http.createServer(async (req, res) => {
       if (!esAdmin(u)) return json(res, 403, { error: "admin" });
       if (r === "/admin/lista") {
         const todos = Object.values(db.envios).sort((a, b) => b.creado - a.creado).map(e => vistaEnvio(e, true));
-        return json(res, 200, { envios: todos, reportes: db.reportes.slice(-200).reverse(), bloqueados: Object.keys(db.bloqueados) });
+        return json(res, 200, { envios: todos, reportes: db.reportes.slice(-200).reverse(), bloqueados: Object.keys(db.bloqueados), mail: !!mailer() });
       }
       const b = await leerJSON(req); const e = db.envios[b.id];
       if (r === "/admin/bloquear") { if (b.email) { db.bloqueados[String(b.email).toLowerCase()] = Date.now(); guardar(); } return json(res, 200, { ok: true }); }
       if (r === "/admin/desbloquear") { delete db.bloqueados[String(b.email || "").toLowerCase()]; guardar(); return json(res, 200, { ok: true }); }
+      if (r === "/admin/probar-mail") { mailAdmin("Prueba de mail de Bandas", "Si te llegó este mail, los avisos funcionan. 🎸"); return json(res, 200, { ok: true, configurado: !!mailer() }); }
       if (!e) return json(res, 404, { error: "no" });
       if (r === "/admin/aprobar") { e.revisado = Date.now(); e.motivo = ""; publicar(e); return json(res, 200, { ok: true }); }
-      if (r === "/admin/rechazar") { e.estado = "rechazado"; e.motivo = limpio(b.motivo, 500); e.revisado = Date.now(); guardar(); armarLista(); return json(res, 200, { ok: true }); }
+      if (r === "/admin/rechazar") { e.estado = "rechazado"; e.motivo = limpio(b.motivo, 500); e.revisado = Date.now(); guardar(); armarLista(); mailRechazado(e); return json(res, 200, { ok: true }); }
       if (r === "/admin/quitar") { e.estado = "quitado"; e.quitadoPor = "admin"; e.motivo = limpio(b.motivo, 500); e.revisado = Date.now(); guardar(); armarLista(); return json(res, 200, { ok: true }); }
     }
     return json(res, 404, { error: "no" });

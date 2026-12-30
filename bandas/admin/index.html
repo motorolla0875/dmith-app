@@ -64,6 +64,8 @@ async function cargar() {
   }
   $('#who').textContent = yo.usuario.email; $('#login').style.display = 'none'; $('#main').style.display = 'block';
   D = await api('/admin/lista'); pintar();
+  $('#who').innerHTML = yo.usuario.email + ' · Mails: ' + (D.mail ? '✅ activados <button class="btn gr" id="bMail" style="padding:4px 12px;margin-left:6px">Probar mail</button>' : '⚠️ sin configurar');
+  const bm = $('#bMail'); if (bm) bm.onclick = async () => { await api('/admin/probar-mail', { id: '' }); alert('Mail de prueba enviado a tu correo.'); };
   if (D.envios.some(e => e.estado === 'procesando')) setTimeout(cargar, 10000);
 }
 function pintar() {
