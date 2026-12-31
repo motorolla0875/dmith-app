@@ -202,6 +202,43 @@ function servirConvertido(res, key, file) {
   });
 }
 
+// ---------- subida desde el celular ----------
+// La app del iPhone baja el canal desde Argentina y sube los pedacitos acá; el Chromecast los toma por https.
+const SUBE = path.join(TMP, "sube");
+fs.mkdirSync(SUBE, { recursive: true });
+const subidas = {}; // sesion -> ultimo uso
+const firmaSube = ses => crypto.createHash("sha256").update(ses + "mitele-sube-2026").digest("hex").slice(0, 16);
+setInterval(() => {
+  for (const [k, t] of Object.entries(subidas)) if (Date.now() - t > 120e3) { fs.rmSync(path.join(SUBE, k), { recursive: true, force: true }); delete subidas[k]; }
+}, 30e3);
+function recibirSubida(req, res, ses, file) {
+  if (req.headers["x-firma"] !== firmaSube(ses)) { res.writeHead(403, cors()); return res.end(); }
+  const dir = path.join(SUBE, ses); fs.mkdirSync(dir, { recursive: true });
+  const buf = []; let len = 0;
+  req.on("data", d => { len += d.length; if (len < 25e6) buf.push(d); });
+  req.on("end", () => {
+    subidas[ses] = Date.now();
+    const tmp = path.join(dir, file + ".tmp");
+    fs.writeFile(tmp, Buffer.concat(buf), e => {
+      if (e) { res.writeHead(500, cors()); return res.end(); }
+      fs.rename(tmp, path.join(dir, file), () => {
+        if (file.endsWith(".ts")) { // borrar pedacitos viejos
+          fs.readdir(dir, (e2, fs2) => { const ts = (fs2 || []).filter(f => /^\d+\.ts$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b)); ts.slice(0, -12).forEach(f => fs.unlink(path.join(dir, f), () => {})); });
+        }
+        res.writeHead(200, cors()); res.end("ok");
+      });
+    });
+  });
+}
+function servirSubida(res, ses, file) {
+  if (subidas[ses]) subidas[ses] = Date.now();
+  fs.readFile(path.join(SUBE, ses, file), (e, b) => {
+    if (e) { res.writeHead(404, cors()); return res.end(); }
+    res.writeHead(200, { ...cors(), "Content-Type": file.endsWith(".m3u8") ? "application/vnd.apple.mpegurl" : "video/mp2t", "Cache-Control": "no-cache" });
+    res.end(b);
+  });
+}
+
 // ---------- servidor ----------
 const json = (res, o) => { res.writeHead(200, { ...cors(), "Content-Type": "application/json", "Cache-Control": "no-cache" }); res.end(JSON.stringify(o)); };
 http.createServer(async (req, res) => {
@@ -209,6 +246,9 @@ http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") { res.writeHead(204, cors()); return res.end(); }
   if (p.endsWith("/salud")) return json(res, { ok: true, canales: Object.keys(CH).length, probando, convirtiendo: Object.keys(conv).length });
   if (p.endsWith("/estado")) return json(res, ESTADO);
+  const ms = p.match(/\/(sube|vivo)\/([a-f0-9]{16})\/(index\.m3u8|\d+\.ts)$/);
+  if (ms && ms[1] === "sube" && req.method === "POST") return recibirSubida(req, res, ms[2], ms[3]);
+  if (ms && ms[1] === "vivo") return servirSubida(res, ms[2], ms[3]);
   const mt = p.match(/\/t\/([\w.-]+)\/([\w.-]+\.(m3u8|ts))$/);
   if (mt) return servirConvertido(res, mt[1], mt[2]);
   const c = q.searchParams.get("c") || q.searchParams.get("id"), i = +q.searchParams.get("i") || 0;
