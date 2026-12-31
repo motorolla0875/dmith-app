@@ -112,10 +112,15 @@ function pasar(res, url, c, i) {
 // ---------- probar señales ----------
 function sondear(buf) { // qué video tiene un pedacito
   return new Promise(ok => {
-    const p = spawn("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,codec_name,width", "-of", "json", "-i", "pipe:0"]);
+    const p = spawn("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,codec_name,width,pix_fmt,profile,field_order", "-of", "json", "-i", "pipe:0"]);
     let out = ""; p.stdout.on("data", d => out += d); p.on("error", () => ok(null));
     const t = setTimeout(() => p.kill("SIGKILL"), 10000);
-    p.on("close", () => { clearTimeout(t); try { const s = JSON.parse(out).streams || []; const v = s.find(x => x.codec_type === "video"); ok(v ? [v.codec_name, v.width || 0] : (s.length ? ["audio", 0] : null)); } catch (e) { ok(null); } });
+    p.on("close", () => { clearTimeout(t); try { const s = JSON.parse(out).streams || []; const v = s.find(x => x.codec_type === "video");
+        if (!v) return ok(s.length ? ["audio", 0] : null);
+        let c = v.codec_name;
+        // video que el iPhone/Chromecast no dibuja bien (se escucha pero se ve negro): entrelazado, 10 bits, 4:2:2
+        if (c === "h264" && ((v.pix_fmt && !/^yuvj?420p$/.test(v.pix_fmt)) || /tt|bb|tb|bt/.test(v.field_order || "") || /10|422|444/.test(v.profile || ""))) c = "h264x";
+        ok([c, v.width || 0]); } catch (e) { ok(null); } });
     p.stdin.on("error", () => {}); p.stdin.end(buf);
   });
 }
@@ -171,7 +176,7 @@ function convertir(c, i) {
   fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   const entrada = `http://127.0.0.1:${PORT}/api/tv/c?id=${encodeURIComponent(c)}&i=${i}`;
   const p = spawn("ffmpeg", ["-loglevel", "error", "-fflags", "+genpts+discardcorrupt", "-i", entrada,
-    "-map", "0:v:0?", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency", "-vf", "scale=-2:'min(720,ih)'",
+    "-map", "0:v:0?", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency", "-vf", "yadif=0:-1:1,scale=-2:'min(720,ih)',format=yuv420p",
     "-g", "60", "-b:v", "2200k", "-maxrate", "2500k", "-bufsize", "4000k", "-c:a", "aac", "-b:a", "128k", "-ac", "2",
     "-f", "hls", "-hls_time", "4", "-hls_list_size", "6", "-hls_flags", "delete_segments+omit_endlist", path.join(dir, "index.m3u8")]);
   p.on("close", () => { if (conv[key] && conv[key].p === p) delete conv[key]; });
