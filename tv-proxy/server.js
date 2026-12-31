@@ -1,9 +1,9 @@
 // Pasador de canales para "Mi Tele" (app personal de Diego).
 // Hace que los canales que vienen por http, con permisos raros o sin CORS se puedan ver
 // en el celular y en el Chromecast. Solo pasa canales de canales.json (no es un proxy abierto).
-// Corre con pm2 ("tvproxy") en el puerto 8870. nginx le pasa /api/tv/...
+// Corre con pm2 ("tvproxy") en el puerto 8880. nginx le pasa /api/tv/...
 const http = require("http"), https = require("https"), fs = require("fs"), crypto = require("crypto"), path = require("path");
-const PORT = +process.env.PORT || 8870;
+const PORT = +process.env.PORT || 8880;
 const SECRET = crypto.randomBytes(16).toString("hex"); // cambia en cada reinicio
 let CH = {};
 function cargar() {
