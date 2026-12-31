@@ -24,6 +24,10 @@ let ESTADO = {}; // id -> [[ok(1/0), ms, codec, ancho, fecha], ...] (una por seÃ
 try { ESTADO = JSON.parse(fs.readFileSync(ESTADO_F, "utf8")); } catch (e) {}
 const guardarEstado = () => fs.writeFile(ESTADO_F, JSON.stringify(ESTADO), () => {});
 
+// que un canal raro nunca tire abajo el servidor
+process.on("uncaughtException", e => console.log("error", e && e.message));
+process.on("unhandledRejection", e => console.log("rechazo", e && e.message));
+
 const firma = u => crypto.createHmac("sha256", SECRET).update(u).digest("base64url").slice(0, 16);
 const b64 = s => Buffer.from(s).toString("base64url");
 const unb64 = s => Buffer.from(s, "base64url").toString();
@@ -80,8 +84,10 @@ function reescribir(txt, base, c, i) {
   return txt.split(/\r?\n/).map(l => {
     const t = l.trim();
     if (!t) return l;
-    if (t[0] === "#") return l.replace(/URI="([^"]+)"/g, (m, x) => `URI="${link(new URL(x, base).href)}"`);
-    return link(new URL(t, base).href);
+    try {
+      if (t[0] === "#") return l.replace(/URI="([^"]+)"/g, (m, x) => `URI="${link(new URL(x, base).href)}"`);
+      return link(new URL(t, base).href);
+    } catch (e) { return l; }
   }).join("\n");
 }
 function pasar(res, url, c, i) {
