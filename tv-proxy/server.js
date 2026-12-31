@@ -82,7 +82,17 @@ function linkYoutube(url) {
     });
   });
 }
-const origen = s => s.t === "yt" ? linkYoutube(s.u) : Promise.resolve(s.u);
+// Señales oficiales que devuelven el link del video en vez del video (ej. telefe.com/Api/...)
+async function linkOficial(s) {
+  try {
+    const { buf, final } = await traerTodo(s.u, { ...s, r: s.r || "https://mitelefe.com/" }, 2e5);
+    const txt = buf.toString();
+    if (txt.startsWith("#EXTM3U")) return final;
+    const m = txt.replace(/\\\//g, "/").match(/https?:\/\/[^"'\s<>]+?\.m3u8[^"'\s<>]*/);
+    return m ? m[0] : s.u;
+  } catch (e) { return s.u; }
+}
+const origen = s => s.t === "yt" ? linkYoutube(s.u) : /\/Api\/|GetSourceUrl/i.test(s.u) ? linkOficial(s) : Promise.resolve(s.u);
 
 // ---------- pasar listas y pedacitos ----------
 function reescribir(txt, base, c, i) {
