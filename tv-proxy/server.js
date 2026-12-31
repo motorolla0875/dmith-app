@@ -14,14 +14,20 @@ const ESTADO_F = path.join(__dirname, "..", "..", "mitele-estado.json"); // /var
 fs.mkdirSync(TMP, { recursive: true });
 
 let CH = {};
-function cargar() {
-  try { const n = {}; for (const c of JSON.parse(fs.readFileSync(path.join(__dirname, "canales.json"), "utf8"))) n[c.id] = c; CH = n; }
-  catch (e) { console.log("canales.json", e.message); }
-}
-cargar(); fs.watchFile(path.join(__dirname, "canales.json"), cargar);
-
 let ESTADO = {}; // id -> [[ok(1/0), ms, codec, ancho, fecha], ...] (una por señal)
+function cargar() {
+  try {
+    const n = {}; for (const c of JSON.parse(fs.readFileSync(path.join(__dirname, "canales.json"), "utf8"))) n[c.id] = c;
+    // si cambió la lista, mantener lo que ya se sabe de cada señal por su link (no por su número)
+    const porLink = {};
+    for (const [id, c] of Object.entries(CH)) (c.u || []).forEach((s, i) => { if (ESTADO[id] && ESTADO[id][i]) porLink[s.u] = ESTADO[id][i]; });
+    if (Object.keys(CH).length) { const nuevo = {}; for (const [id, c] of Object.entries(n)) nuevo[id] = (c.u || []).map(s => porLink[s.u] || null); ESTADO = nuevo; }
+    CH = n;
+  } catch (e) { console.log("canales.json", e.message); }
+}
+cargar();
 try { ESTADO = JSON.parse(fs.readFileSync(ESTADO_F, "utf8")); } catch (e) {}
+fs.watchFile(path.join(__dirname, "canales.json"), () => { cargar(); guardarEstado(); });
 const guardarEstado = () => fs.writeFile(ESTADO_F, JSON.stringify(ESTADO), () => {});
 
 // que un canal raro nunca tire abajo el servidor
