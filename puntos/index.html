@@ -252,7 +252,7 @@ async function cargar() {
   if (c.demo && !$("demos").children.length) {
     [["Encuesta sobre compras", 0.6, "📝"], ["Llegá al nivel 10 en un juego", 2.5, "🎮"], ["Registrate en una app de música", 1.2, "🎧"], ["Encuesta corta de 3 minutos", 0.3, "📝"]].forEach(([n, u, ic]) => {
       const b = document.createElement("button"); b.className = "tar";
-      b.innerHTML = `<span class="ico" style="background:#f1f1f1">${ic}</span><span><b>${n}</b><span>La red paga ${usd(u)}</span></span><span class="pts">+${fmt(u * c.puntosPorDolar * 0.6)}<small style="display:block;font-size:12px;text-align:right">${usd(u * 0.6)}</small></span>`;
+      b.innerHTML = `<span class="ico" style="background:#f1f1f1">${ic}</span><span><b>${n}</b><span>La red paga ${usd(u)}</span></span><span class="pts">+${fmt(u * c.puntosPorDolar * 0.6)} pts<small style="display:block;font-size:12px;text-align:right">= ${usd(u * 0.6)}</small></span>`;
       b.onclick = async () => { try { const j = await api("/demo/completar", { method: "POST", body: JSON.stringify({ nombre: n, usd: u }) }); aviso(`+${fmt(j.pts)} puntos (${usd(j.pts / c.puntosPorDolar)})`); cargar(); } catch (e) { aviso(e.message); } };
       $("demos").appendChild(b);
     });
@@ -301,7 +301,7 @@ async function cargarOfertas() {
   try { OF = (await api("/ofertas")).ofertas || []; } catch (e) { OF = []; }
   $("bloqueOf").hidden = !OF.length; if (!OF.length) return;
   const top = OF.slice().sort((a, b) => b.usd - a.usd).slice(0, 5);
-  $("dest").innerHTML = top.map(o => `<button class="dcard" data-id="${o.id}" style="background:linear-gradient(145deg,${o.color},${o.color}bb)"><span class="dico">${o.ico}</span><b>${esc(o.nombre)}</b><span>${esc(o.resumen)}</span><span class="dpts">+${fmt(ptsDe(o.usd))} <small style="font-size:14px;color:#fff">= ${enUsd(ptsDe(o.usd))}</small></span></button>`).join("");
+  $("dest").innerHTML = top.map(o => `<button class="dcard" data-id="${o.id}" style="background:linear-gradient(145deg,${o.color},${o.color}bb)"><span class="dico">${o.ico}</span><b>${esc(o.nombre)}</b><span>${esc(o.resumen)}</span><span class="dpts">+${fmt(ptsDe(o.usd))} <small style="font-size:.6em;font-weight:700">pts</small> <small style="font-size:14px;color:#fff">= ${enUsd(ptsDe(o.usd))}</small></span></button>`).join("");
   $("cats").innerHTML = CATS.map(([k, t]) => `<button data-c="${k}" class="${k === catOf ? "on" : ""}">${t}</button>`).join("");
   pintarOfertas();
 }
@@ -310,13 +310,13 @@ function pintarOfertas() {
   const ord = $("ordenOf").value;
   l.sort(ord === "pagan" ? (a, b) => b.usd - a.usd : ord === "faciles" ? (a, b) => a.dias - b.dias || a.usd - b.usd : (a, b) => (b.nuevo - a.nuevo) || b.orden - a.orden);
   $("cuentaOf").textContent = `${l.length} tareas`;
-  $("ofertas").innerHTML = l.slice(0, verOf).map(o => `<button class="of" data-id="${o.id}"><span class="ico" style="background:${o.color}22">${o.ico}</span><span class="tx"><b>${esc(o.nombre)}</b><span>${esc(o.resumen)}</span><span class="etq tipo ${o.cat === "apps" ? "app" : o.cat === "encuestas" ? "enc" : ""}">${o.cat === "juegos" ? "🎮 Juego" : o.cat === "apps" ? "📲 App" : "📝 Encuesta"}</span> ${o.nuevo ? '<span class="etq nuevo">Nueva</span> ' : ""}${o.dias <= 1 ? '<span class="etq facil">Rápida</span>' : ""}</span><span class="pts2"><b>+${fmt(ptsDe(o.usd))}</b><span class="eq">${enUsd(ptsDe(o.usd))}</span><span>${tiempo(o)}</span></span></button>`).join("");
+  $("ofertas").innerHTML = l.slice(0, verOf).map(o => `<button class="of" data-id="${o.id}"><span class="ico" style="background:${o.color}22">${o.ico}</span><span class="tx"><b>${esc(o.nombre)}</b><span>${esc(o.resumen)}</span><span class="etq tipo ${o.cat === "apps" ? "app" : o.cat === "encuestas" ? "enc" : ""}">${o.cat === "juegos" ? "🎮 Juego" : o.cat === "apps" ? "📲 App" : "📝 Encuesta"}</span> ${o.nuevo ? '<span class="etq nuevo">Nueva</span> ' : ""}${o.dias <= 1 ? '<span class="etq facil">Rápida</span>' : ""}</span><span class="pts2"><b>+${fmt(ptsDe(o.usd))} <small style="font-size:.6em;font-weight:700">pts</small></b><span class="eq">= ${enUsd(ptsDe(o.usd))}</span><span>${tiempo(o)}</span></span></button>`).join("");
   $("masOf").hidden = l.length <= verOf;
 }
 function abrirFicha(o) {
   const hechos = JSON.parse(mem.get("pasos_" + o.id) || "0");
   $("fichaH").innerHTML = `<div class="cab"><span class="ico" style="background:${o.color}22">${o.ico}</span><div><h3>${esc(o.nombre)}</h3><span class="nota">${o.cat === "juegos" ? "Juego" : o.cat === "apps" ? "App" : "Encuesta"} · hasta <b style="color:var(--verde2)">${fmt(ptsDe(o.usd))} puntos = ${enUsd(ptsDe(o.usd))}</b></span></div></div>
-  <div class="pasos">${o.pasos.map((p, i) => `<div class="paso ${i < hechos ? "ok" : ""}"><i>${i < hechos ? "✓" : i + 1}</i><span>${esc(p.t)}</span><b style="text-align:right">${p.usd ? "+" + fmt(ptsDe(p.usd)) : ""}<small style="display:block;font-size:12px;color:var(--tx2);font-weight:600">${p.usd ? enUsd(ptsDe(p.usd)) : ""}</small></b></div>`).join("")}</div>
+  <div class="pasos">${o.pasos.map((p, i) => `<div class="paso ${i < hechos ? "ok" : ""}"><i>${i < hechos ? "✓" : i + 1}</i><span>${esc(p.t)}</span><b style="text-align:right">${p.usd ? "+" + fmt(ptsDe(p.usd)) + " pts" : ""}<small style="display:block;font-size:12px;color:var(--tx2);font-weight:600">${p.usd ? "= " + enUsd(ptsDe(p.usd)) : ""}</small></b></div>`).join("")}</div>
   <p class="nota">${o.cat === "encuestas" ? "Respondé con sinceridad: si la empresa detecta respuestas al azar, la encuesta no se paga." : `Tenés que ser usuario nuevo de ${o.cat === "juegos" ? "este juego" : "esta app"} (nunca instalado antes). Los puntos de cada paso se suman solos cuando la empresa lo confirma. ${tiempo(o)} para cumplirlo.`}</p>
   <button class="btn" id="fichaIr" style="width:100%">${hechos ? "Seguir" : "Empezar"}</button>
   <button id="fichaX" style="width:100%;padding:12px;margin-top:6px;color:var(--tx2);font-weight:600">Cerrar</button>`;
