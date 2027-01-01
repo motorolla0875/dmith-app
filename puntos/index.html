@@ -69,6 +69,12 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
     <div class="barra"><b id="barra" style="width:0"></b></div>
     <div class="meta"><span id="falta">Cargando…</span><span id="minimo"></span></div>
     <div class="pend" id="pend" hidden></div>
+    <div class="pend" id="bloq" hidden style="background:#fde8e7;color:#a33">Tu cuenta está en revisión. Si creés que es un error, escribinos a dmith.builds@gmail.com.</div>
+  </section>
+  <section id="entrarG" class="saldo" style="margin-top:14px" hidden>
+    <b>Entrá para empezar a ganar</b>
+    <p class="nota">Usamos tu cuenta de Google para que haya una sola cuenta por persona y proteger los pagos.</p>
+    <div id="botonG"></div>
   </section>
 
   <!-- GANAR -->
@@ -100,7 +106,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
     <h2>Movimientos</h2>
     <div class="hist" id="hist"></div>
     <h2>Cómo funciona</h2>
-    <p class="nota">Completás encuestas y tareas de empresas (probar apps, juegos, registrarte en servicios). Cuando la empresa confirma la tarea, te damos puntos. <b id="equiv"></b>. Los puntos quedan disponibles para retirar a los <b id="dias"></b> días, para verificar que las tareas sean válidas. Es para mayores de 18 años. Una cuenta por persona.</p>
+    <p class="nota">Completás encuestas y tareas de empresas (probar apps, juegos, registrarte en servicios). Cuando la empresa confirma la tarea, te damos puntos. <b id="equiv"></b>. Los puntos quedan "en verificación" hasta que la empresa confirma el pago de esas tareas (normalmente entre 30 y 60 días); recién ahí se pueden retirar. Si una empresa anula una tarea por trampa, se descuentan esos puntos. Es para mayores de 18 años, una cuenta por persona, sin VPN. <a href="terminos.html">Términos y condiciones</a>.</p>
   </div>
 </div>
 
@@ -149,13 +155,23 @@ async function api(ruta, op = {}) {
   const r = await fetch(API + ruta, { ...op, headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) } });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Error"); return j;
 }
+function dispositivo() { let disp = mem.get("disp"); if (!disp) { disp = "d" + crypto.getRandomValues(new Uint32Array(4)).join(""); mem.set("disp", disp); } return disp; }
+async function registrar(google) {
+  const j = await api("/registro", { method: "POST", body: JSON.stringify({ dispositivo: dispositivo(), google }) });
+  token = j.token; mem.set("token", token); $("entrarG").hidden = true; await cargar();
+}
 async function entrar() {
-  if (!token) {
-    let disp = mem.get("disp"); if (!disp) { disp = "d" + crypto.getRandomValues(new Uint32Array(4)).join(""); mem.set("disp", disp); }
-    const j = await api("/registro", { method: "POST", body: JSON.stringify({ dispositivo: disp }) });
-    token = j.token; mem.set("token", token);
-  }
-  await cargar();
+  if (token) return cargar();
+  const cfg = VISTA ? {} : await api("/config");
+  if (!cfg.googleClientId) return registrar();
+  // una cuenta por persona: entrar con Google
+  $("entrarG").hidden = false;
+  const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({ client_id: cfg.googleClientId, callback: r => registrar(r.credential).catch(e => aviso(e.message, 4000)) });
+    google.accounts.id.renderButton($("botonG"), { theme: "filled_blue", size: "large", shape: "pill", text: "continue_with" });
+  };
+  document.head.appendChild(s);
 }
 async function cargar() {
   D = await api("/yo"); const c = D.config;
@@ -165,9 +181,10 @@ async function cargar() {
   $("barra").style.width = pct + "%";
   $("falta").textContent = D.disponible >= c.minimoRetiro ? "¡Ya podés retirar!" : `Te faltan ${fmt(c.minimoRetiro - D.disponible)} para retirar`;
   $("minimo").textContent = "Mínimo " + usd(c.minimoRetiro / c.puntosPorDolar);
-  $("pend").hidden = !D.pendiente; $("pend").textContent = `${fmt(D.pendiente)} puntos en verificación (disponibles en hasta ${c.diasEspera} días)`;
+  $("pend").hidden = !D.pendiente; $("pend").textContent = `${fmt(D.pendiente)} puntos en verificación: se liberan cuando la empresa confirma el pago (normalmente entre 30 y 60 días).`;
+  $("bloq").hidden = !D.bloqueado;
   $("modoDemo").hidden = !c.demo; if (VISTA) $("modoDemo").textContent = "VISTA PREVIA"; $("bloqueDemo").hidden = !c.demo;
-  $("equiv").textContent = `${fmt(c.puntosPorDolar)} puntos = US$1`; $("dias").textContent = c.diasEspera;
+  $("equiv").textContent = `${fmt(c.puntosPorDolar)} puntos = US$1`;
   // redes
   const ICO = { encuestas: ["📝", "#e6f0ff"], tareas: ["🎮", "#fff2d6"] };
   $("redes").innerHTML = c.redes.length ? "" : '<div class="vacio">Pronto vas a ver acá encuestas y tareas pagas.</div>';

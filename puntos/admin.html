@@ -38,9 +38,15 @@ pre{background:#fff;border:1px solid #dfe8e3;border-radius:10px;padding:10px;fon
     <div class="c verde"><small>Tu ganancia</small><b id="ganancia">$0</b></div>
   </div>
   <p class="nota">"Tu ganancia" = lo que te pagaron las redes menos lo ya pagado, lo pendiente y lo que los usuarios tienen juntado. Las tareas de prueba no cuentan.</p>
+  <h2>Cobros de las redes</h2>
+  <p class="nota">Cuando una red te pague, poné hasta qué fecha te pagó y tocá "Me pagó". Recién ahí los puntos de esa red hasta esa fecha se liberan para que los usuarios los retiren. Así nunca pagás con plata que no cobraste.</p>
+  <div class="tabla"><table><thead><tr><th>Red</th><th>Activa</th><th>Cobrado hasta</th><th>Generado sin cobrar</th><th>Marcar cobro</th></tr></thead><tbody id="cobros"></tbody></table></div>
+  <h2>Alertas de seguridad</h2>
+  <p class="nota">Cuentas con algo sospechoso. Bloquear: no puede retirar. Está bien: saca la alerta.</p>
+  <div class="tabla"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Motivo</th><th></th></tr></thead><tbody id="alertas"></tbody></table></div>
   <h2>Retiros</h2>
   <p class="nota">Pagá vos por PayPal al mail que figura y después tocá "Pagado". "Rechazar" le devuelve los puntos al usuario.</p>
-  <div class="tabla"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Cuenta creada</th><th>PayPal</th><th>Monto</th><th>Estado</th><th></th></tr></thead><tbody id="retiros"></tbody></table></div>
+  <div class="tabla"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Cuenta creada</th><th>País</th><th>PayPal</th><th>Monto</th><th>Estado</th><th></th></tr></thead><tbody id="retiros"></tbody></table></div>
   <h2>Por red</h2><div id="redes" class="nota"></div>
   <h2>Configuración actual</h2><pre id="cfg"></pre>
 </div>
@@ -58,13 +64,24 @@ async function cargar() {
   $("usuarios").textContent = d.usuarios; $("nuevos").textContent = `+${d.nuevosHoy} hoy`;
   $("ingresos").textContent = usd(d.ingresos); $("pagado").textContent = usd(d.pagado); $("aPagar").textContent = usd(d.aPagar);
   $("saldoU").textContent = usd(d.saldoUsuarios); $("ganancia").textContent = usd(d.ganancia);
-  $("retiros").innerHTML = d.retiros.map(r => `<tr><td>${new Date(r.t).toLocaleString("es-AR")}</td><td>${r.uid} ${r.demo ? '<span class="demo">PRUEBA</span>' : ""}</td><td>${r.cuenta}</td><td>${esc(r.paypal)}</td><td>${usd(r.usd)}</td><td>${r.estado}</td>
-    <td>${r.estado === "pendiente" ? `<button class="ok" data-id="${r.id}" data-e="pagado">Pagado</button> <button class="no" data-id="${r.id}" data-e="rechazado">Rechazar</button>` : ""}</td></tr>`).join("") || '<tr><td colspan="7" class="nota">Sin retiros todavía.</td></tr>';
+  const f = t => t ? new Date(t).toLocaleDateString("es-AR") : "nunca";
+  $("cobros").innerHTML = d.redes.map(r => `<tr><td>${esc(r.nombre)}</td><td>${r.activa ? "sí" : "no"}</td><td>${f(r.cobradoHasta)}</td><td>${usd(r.sinCobrar)}</td>
+    <td><input type="date" id="f_${r.id}" style="width:150px"> <button class="ok" data-red="${r.id}">Me pagó</button></td></tr>`).join("");
+  $("cobros").querySelectorAll("button").forEach(b => b.onclick = async () => { const v = $("f_" + b.dataset.red).value; if (!v) return; await api("/admin/cobrado", { method: "POST", body: JSON.stringify({ red: b.dataset.red, hasta: v }) }); cargar(); });
+  $("alertas").innerHTML = d.alertas.map(a => `<tr><td>${new Date(a.t).toLocaleString("es-AR")}</td><td>${a.uid}${a.bloqueado ? ' <span class="demo">BLOQUEADO</span>' : ""}</td><td>${esc(a.motivo)}</td>
+    <td>${a.bloqueado ? `<button class="ok" data-u="${a.uid}" data-b="0">Desbloquear</button>` : `<button class="no" data-u="${a.uid}" data-b="1">Bloquear</button> <button class="ok" data-u="${a.uid}" data-v="1">Está bien</button>`}</td></tr>`).join("") || '<tr><td colspan="4" class="nota">Sin alertas.</td></tr>';
+  $("alertas").querySelectorAll("button").forEach(b => b.onclick = async () => {
+    if (b.dataset.v) await api("/admin/alerta-vista", { method: "POST", body: JSON.stringify({ uid: b.dataset.u }) });
+    else await api("/admin/usuario/" + b.dataset.u, { method: "POST", body: JSON.stringify({ bloquear: b.dataset.b === "1", motivo: "bloqueado desde alertas" }) });
+    cargar();
+  });
+  $("retiros").innerHTML = d.retiros.map(r => `<tr><td>${new Date(r.t).toLocaleString("es-AR")}</td><td>${r.uid} ${r.demo ? '<span class="demo">PRUEBA</span>' : ""}${r.primero ? ' <span class="demo">1er retiro</span>' : ""}${r.alertas ? ` <span class="demo" style="background:#fde8e7;color:#a33">${r.alertas} alertas</span>` : ""}${r.bloqueado ? ' <span class="demo">BLOQUEADO</span>' : ""}</td><td>${r.cuenta}</td><td>${r.pais || "-"}</td><td>${esc(r.paypal)}${r.email ? "<br><small>" + esc(r.email) + "</small>" : ""}</td><td>${usd(r.usd)}</td><td>${r.estado}</td>
+    <td>${r.estado === "pendiente" ? `<button class="ok" data-id="${r.id}" data-e="pagado">Pagado</button> <button class="no" data-id="${r.id}" data-e="rechazado">Rechazar</button>` : ""}</td></tr>`).join("") || '<tr><td colspan="8" class="nota">Sin retiros todavía.</td></tr>';
   $("retiros").querySelectorAll("button").forEach(b => b.onclick = async () => { await api("/admin/retiro/" + b.dataset.id, { method: "POST", body: JSON.stringify({ estado: b.dataset.e }) }); cargar(); });
   $("redes").textContent = Object.entries(d.porRed).map(([k, v]) => `${k}: ${usd(v)}`).join(" · ") || "Todavía no hay ingresos de redes.";
   $("cfg").textContent = JSON.stringify(d.config, null, 2);
 }
-$("entrar").onclick = () => { clave = $("clave").value.trim(); sessionStorage.setItem("pyadm", clave); cargar().catch(e => alert(e.message)); };
+$("entrar").onclick = () => { clave = $("clave").value.trim(); sessionStorage.setItem("pyadm", clave); cargar().catch(e => { $("clave").value = ""; $("clave").placeholder = e.message; }); };
 if (clave) cargar().catch(() => {});
 </script>
 </body></html>
