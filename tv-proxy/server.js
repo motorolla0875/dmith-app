@@ -213,7 +213,8 @@ function servirConvertido(res, key, file) {
   if (conv[key]) conv[key].ultimo = Date.now();
   fs.readFile(f, (e, b) => {
     if (e) { res.writeHead(404, cors()); return res.end(); }
-    res.writeHead(200, { ...cors(), "Content-Type": file.endsWith(".m3u8") ? "application/vnd.apple.mpegurl" : "video/mp2t", "Cache-Control": "no-cache" });
+    const tipo = file.endsWith(".m3u8") ? "application/vnd.apple.mpegurl" : file.endsWith(".m4s") ? "video/iso.segment" : file.endsWith(".mp4") ? "video/mp4" : "video/mp2t";
+    res.writeHead(200, { ...cors(), "Content-Type": tipo, "Cache-Control": "no-cache" });
     res.end(b);
   });
 }
@@ -238,8 +239,8 @@ function recibirSubida(req, res, ses, file) {
     fs.writeFile(tmp, Buffer.concat(buf), e => {
       if (e) { res.writeHead(500, cors()); return res.end(); }
       fs.rename(tmp, path.join(dir, file), () => {
-        if (file.endsWith(".ts")) { // borrar pedacitos viejos
-          fs.readdir(dir, (e2, fs2) => { const ts = (fs2 || []).filter(f => /^\d+\.ts$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b)); ts.slice(0, -12).forEach(f => fs.unlink(path.join(dir, f), () => {})); });
+        if (/\.(ts|m4s)$/.test(file)) { // borrar pedacitos viejos
+          fs.readdir(dir, (e2, fs2) => { const ts = (fs2 || []).filter(f => /^\d+\.(ts|m4s)$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b)); ts.slice(0, -12).forEach(f => fs.unlink(path.join(dir, f), () => {})); });
         }
         res.writeHead(200, cors()); res.end("ok");
       });
@@ -250,7 +251,8 @@ function servirSubida(res, ses, file) {
   if (subidas[ses]) subidas[ses] = Date.now();
   fs.readFile(path.join(SUBE, ses, file), (e, b) => {
     if (e) { res.writeHead(404, cors()); return res.end(); }
-    res.writeHead(200, { ...cors(), "Content-Type": file.endsWith(".m3u8") ? "application/vnd.apple.mpegurl" : "video/mp2t", "Cache-Control": "no-cache" });
+    const tipo = file.endsWith(".m3u8") ? "application/vnd.apple.mpegurl" : file.endsWith(".m4s") ? "video/iso.segment" : file.endsWith(".mp4") ? "video/mp4" : "video/mp2t";
+    res.writeHead(200, { ...cors(), "Content-Type": tipo, "Cache-Control": "no-cache" });
     res.end(b);
   });
 }
@@ -262,7 +264,7 @@ http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") { res.writeHead(204, cors()); return res.end(); }
   if (p.endsWith("/salud")) return json(res, { ok: true, canales: Object.keys(CH).length, probando, convirtiendo: Object.keys(conv).length });
   if (p.endsWith("/estado")) return json(res, ESTADO);
-  const ms = p.match(/\/(sube|vivo)\/([a-f0-9]{16})\/(index\.m3u8|\d+\.ts)$/);
+  const ms = p.match(/\/(sube|vivo)\/([a-f0-9]{16})\/(index\.m3u8|\d+\.ts|init\.mp4|\d+\.m4s)$/);
   if (ms && ms[1] === "sube" && req.method === "POST") return recibirSubida(req, res, ms[2], ms[3]);
   if (ms && ms[1] === "vivo") return servirSubida(res, ms[2], ms[3]);
   const mt = p.match(/\/t\/([\w.-]+)\/([\w.-]+\.(m3u8|ts))$/);
