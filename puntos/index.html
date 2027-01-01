@@ -56,6 +56,37 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 #muro iframe{flex:1;border:0;width:100%}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sab));background:var(--tx);color:#fff;padding:12px 16px;border-radius:12px;z-index:30;max-width:90%;text-align:center;font-weight:500}
 .chip{display:inline-block;background:var(--menta);color:var(--verde);font-weight:700;border-radius:8px;padding:2px 8px;font-size:12px}
+.dest{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.dest::-webkit-scrollbar{display:none}
+.dcard{flex:none;width:230px;scroll-snap-align:start;border-radius:18px;padding:14px;color:#fff;text-align:left;display:grid;gap:6px;position:relative;overflow:hidden}
+.dcard .dico{width:48px;height:48px;border-radius:14px;background:#ffffff2b;display:grid;place-items:center;font-size:26px}
+.dcard b{font-size:16px}.dcard span{font-size:13px;opacity:.9}
+.dcard .dpts{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:22px;color:var(--oro2)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:4px -16px 10px;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:8px 14px;border-radius:20px;background:#fff;border:1px solid var(--linea);font-weight:600;font-size:14px;color:var(--tx2)}
+.chips button.on{background:var(--verde);border-color:var(--verde);color:#fff}
+.orden{display:flex;justify-content:space-between;align-items:center;color:var(--tx2);font-size:13px;margin-bottom:8px}
+.orden select{font:inherit;font-size:13px;font-weight:600;color:var(--verde);border:0;background:none}
+.of{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:12px;text-align:left;width:100%}
+.of .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;flex:none}
+.of .tx{min-width:0;flex:1}.of b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of .tx span:not(.etq){color:var(--tx2);font-size:13px;display:block}
+.of .etq{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-top:3px;background:var(--fondo);color:var(--tx2)}
+.of .etq.nuevo{background:#e6f0ff;color:#2457b5}.of .etq.facil{background:var(--menta);color:var(--verde)}
+.of .pts2{text-align:right;flex:none}.of .pts2 b{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--verde2);font-size:18px}
+.of .pts2 span{font-size:11px;color:var(--tx2)}
+.masOf{width:100%;padding:12px;margin-top:10px;border-radius:12px;background:#fff;border:1px solid var(--linea);font-weight:700;color:var(--verde)}
+#ficha{position:fixed;inset:0;z-index:25;background:#0008;display:flex;align-items:flex-end}
+#ficha .hoja{background:#fff;width:100%;max-width:520px;margin:0 auto;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + var(--sab));max-height:88vh;overflow:auto}
+#ficha .cab{display:flex;gap:14px;align-items:center}
+#ficha .cab .ico{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:32px;flex:none}
+#ficha h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;font-size:20px}
+.pasos{display:grid;gap:8px;margin:16px 0}
+.paso{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--linea);border-radius:12px}
+.paso i{width:26px;height:26px;border-radius:50%;border:2px solid var(--linea);flex:none;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--tx2)}
+.paso.ok i{background:var(--verde2);border-color:var(--verde2);color:#fff}
+.paso span{flex:1}.paso b{color:var(--verde2)}
 </style>
 </head>
 <body>
@@ -79,7 +110,17 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 
   <!-- GANAR -->
   <div id="vGanar">
-    <h2>Ganá puntos</h2>
+    <div id="bloqueOf" hidden>
+      <h2>Destacadas del día</h2>
+      <div class="dest" id="dest"></div>
+      <h2>Todas las tareas</h2>
+      <div class="chips" id="cats"></div>
+      <div class="orden"><span id="cuentaOf"></span><label>Ordenar: <select id="ordenOf"><option value="pagan">Las que más pagan</option><option value="faciles">Las más fáciles</option><option value="nuevas">Las nuevas</option></select></label></div>
+      <div class="tarjetas" id="ofertas"></div>
+      <button class="masOf" id="masOf" hidden>Ver más tareas</button>
+    </div>
+    <h2>Encuestas</h2>
+    <p class="nota" style="margin-top:-4px">Cada encuesta se adapta a tu perfil: entrá a la lista y elegí.</p>
     <div class="tarjetas" id="redes"></div>
     <div id="bloqueDemo" hidden>
       <h2>Tareas de prueba <span class="chip">simuladas</span></h2>
@@ -125,6 +166,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
   <div id="muroAviso" hidden style="background:#fff7e0;color:#6b5000;font-size:13px;padding:8px 14px;border-bottom:1px solid var(--linea)">Algunas tareas te llevan a Play Store para instalar un juego o una app. Cuando cumplas la misión, volvé a PuntosYa: los puntos se suman solos. <button id="muroAvisoX" style="font-weight:700;color:#6b5000">Entendido</button></div>
   <iframe id="muroF" allow="clipboard-write"></iframe>
 </div>
+<div id="ficha" hidden><div class="hoja" id="fichaH"></div></div>
 <div id="toast" hidden></div>
 
 <script>
@@ -148,6 +190,7 @@ function apiFalsa(ruta, op) {
   const tot = () => st.movs.reduce((a, m) => a + m.pts, 0);
   const b = op && op.body ? JSON.parse(op.body) : {};
   if (ruta === "/registro") return { uid: "vista", token: "vista" };
+  if (ruta === "/ofertas") return { ofertas: ofertasDeEjemplo() };
   if (ruta === "/demo/completar") { const pts = Math.round(b.usd * 1000 * 0.6); st.movs.push({ pts, motivo: "Prueba: " + b.nombre, t: Date.now(), demo: true }); guardar(); return { pts }; }
   if (ruta === "/retiro") {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.paypal || "")) throw new Error("Poné un mail de PayPal válido");
@@ -231,6 +274,61 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
   ["vGanar", "vRetirar", "vHist"].forEach(v => $(v).hidden = v !== b.dataset.v); scrollTo(0, 0);
 });
+
+// ---- Lista unificada de tareas (juegos y apps de todas las redes, con diseño propio) ----
+function ofertasDeEjemplo() {
+  const J = [["Reino de Dragones","🐉","#5b3fa8"],["Granja Feliz","🐄","#3f8a3a"],["Ciudad Torre","🏙️","#2f5d9e"],["Piratas del Mar","🏴‍☠️","#1f4e6b"],["Cocina Rápida","🍳","#c0562a"],["Fútbol Manager","⚽","#2f7d4f"],["Bloques Mágicos","🧩","#8a3fa8"],["Carreras Turbo","🏎️","#b3302f"],["Aldea Vikinga","🛡️","#6b4a2f"],["Joyas Brillantes","💎","#2a8aa0"],["Zoológico Loco","🦁","#c28a1c"],["Solitario Clásico","🃏","#2f6b4f"],["Palabras Cruzadas","🔤","#4a5fa8"],["Mundo Zombie","🧟","#4f6b2f"],["Reina de la Moda","👗","#c23f7d"],["Bingo Fiesta","🎱","#a8303f"],["Isla Tropical","🏝️","#1c9a8a"],["Castillo de Cartas","🏰","#6b3fa8"],["Pesca Extrema","🎣","#2f6e9e"],["Mahjong Zen","🀄","#8a2f2f"],["Dino Aventura","🦖","#5a8a2f"],["Burbujas Pop","🫧","#3f7dc2"],["Mini Golf 3D","⛳","#3f9a4f"],["Tanques en Guerra","🪖","#5a5a3f"],["Tienda de Dulces","🍭","#d04f8a"],["Ajedrez Online","♟️","#3f3f4f"]];
+  const A = [["Billetera Digital","💳","#1f5e8a","Registrate y verificá tu cuenta"],["App de Música","🎧","#8a2fa8","Creá tu cuenta gratis"],["Delivery de Comida","🛵","#d0542a","Hacé tu primer pedido"],["Curso de Inglés","📚","#2f7d9e","Completá la primera lección"],["App de Fitness","💪","#c2302f","Registrate y hacé 1 rutina"],["Cashback Compras","🛍️","#3f8a5a","Creá tu cuenta"],["Citas Online","💬","#c23f6b","Completá tu perfil"],["Noticias al Día","📰","#4f4f6b","Instalá y abrila 3 días"]];
+  const S = [["Encuesta sobre compras online","📝",1.1,"10 min"],["Tu opinión sobre streaming","📺",0.8,"7 min"],["Encuesta de 3 minutos","⏱️",0.3,"3 min"],["Hábitos de comida","🍕",0.9,"8 min"],["Encuesta de autos","🚗",1.4,"12 min"],["Tecnología y celulares","📱",1.0,"9 min"]];
+  let n = 0, out = [];
+  J.forEach(([nom, ic, col], i) => {
+    const niv = [5, 10, 20, 30, 50][i % 5], usd = [0.8, 1.6, 3.2, 5.5, 9][i % 5] * (1 + (i % 3) * .15);
+    const pasos = [["Instalá y abrí el juego", .1], [`Llegá al nivel ${Math.round(niv / 2)}`, .3], [`Llegá al nivel ${niv}`, .6]];
+    out.push({ id: "j" + i, red: ["ayeT", "AdGem", "BitLabs"][i % 3], cat: "juegos", nombre: nom, ico: ic, color: col, resumen: `Llegá al nivel ${niv}`, usd: +usd.toFixed(2), dias: niv <= 10 ? 1 : niv <= 20 ? 3 : niv <= 30 ? 7 : 14, nuevo: i % 6 === 0, pasos: pasos.map(([t, f]) => ({ t, usd: +(usd * f).toFixed(2) })), orden: n++ });
+  });
+  A.forEach(([nom, ic, col, res], i) => { const usd = [1.2, 0.9, 3, 0.7, 1.5, 0.6, 1.1, 0.5][i]; out.push({ id: "a" + i, red: ["AdGem", "ayeT"][i % 2], cat: "apps", nombre: nom, ico: ic, color: col, resumen: res, usd, dias: 1, nuevo: i === 2, pasos: [{ t: res, usd }], orden: n++ }); });
+  S.forEach(([nom, ic, usd, dur], i) => out.push({ id: "s" + i, red: "CPX", cat: "encuestas", nombre: nom, ico: ic, color: "#2457b5", resumen: "Encuesta de " + dur, usd, dias: 0, nuevo: i === 1, pasos: [{ t: "Respondé la encuesta completa", usd }], orden: n++ }));
+  return out;
+}
+const CATS = [["todas", "Todas"], ["juegos", "🎮 Juegos"], ["apps", "📲 Apps"], ["encuestas", "📝 Encuestas"], ["rapidas", "⚡ Rápidas"]];
+let OF = [], catOf = "todas", verOf = 12;
+const ptsDe = u => Math.round(u * (D ? D.config.puntosPorDolar : 1000) * 0.6);
+const tiempo = o => o.dias === 0 ? "Al momento" : o.dias === 1 ? "En 1 día" : `Hasta ${o.dias} días`;
+async function cargarOfertas() {
+  try { OF = (await api("/ofertas")).ofertas || []; } catch (e) { OF = []; }
+  $("bloqueOf").hidden = !OF.length; if (!OF.length) return;
+  const top = OF.slice().sort((a, b) => b.usd - a.usd).slice(0, 5);
+  $("dest").innerHTML = top.map(o => `<button class="dcard" data-id="${o.id}" style="background:linear-gradient(145deg,${o.color},${o.color}bb)"><span class="dico">${o.ico}</span><b>${esc(o.nombre)}</b><span>${esc(o.resumen)}</span><span class="dpts">+${fmt(ptsDe(o.usd))}</span></button>`).join("");
+  $("cats").innerHTML = CATS.map(([k, t]) => `<button data-c="${k}" class="${k === catOf ? "on" : ""}">${t}</button>`).join("");
+  pintarOfertas();
+}
+function pintarOfertas() {
+  let l = OF.filter(o => catOf === "todas" || (catOf === "rapidas" ? o.dias <= 1 : o.cat === catOf));
+  const ord = $("ordenOf").value;
+  l.sort(ord === "pagan" ? (a, b) => b.usd - a.usd : ord === "faciles" ? (a, b) => a.dias - b.dias || a.usd - b.usd : (a, b) => (b.nuevo - a.nuevo) || b.orden - a.orden);
+  $("cuentaOf").textContent = `${l.length} tareas`;
+  $("ofertas").innerHTML = l.slice(0, verOf).map(o => `<button class="of" data-id="${o.id}"><span class="ico" style="background:${o.color}22">${o.ico}</span><span class="tx"><b>${esc(o.nombre)}</b><span>${esc(o.resumen)}${o.pasos.length > 1 ? ` · ${o.pasos.length} pasos` : ""}</span>${o.nuevo ? '<span class="etq nuevo">Nueva</span> ' : ""}${o.dias <= 1 ? '<span class="etq facil">Rápida</span>' : ""}</span><span class="pts2"><b>+${fmt(ptsDe(o.usd))}</b><span>${tiempo(o)}</span></span></button>`).join("");
+  $("masOf").hidden = l.length <= verOf;
+}
+function abrirFicha(o) {
+  const hechos = JSON.parse(mem.get("pasos_" + o.id) || "0");
+  $("fichaH").innerHTML = `<div class="cab"><span class="ico" style="background:${o.color}22">${o.ico}</span><div><h3>${esc(o.nombre)}</h3><span class="nota">${o.cat === "juegos" ? "Juego" : o.cat === "apps" ? "App" : "Encuesta"} · hasta <b style="color:var(--verde2)">${fmt(ptsDe(o.usd))} puntos</b></span></div></div>
+  <div class="pasos">${o.pasos.map((p, i) => `<div class="paso ${i < hechos ? "ok" : ""}"><i>${i < hechos ? "✓" : i + 1}</i><span>${esc(p.t)}</span><b>+${fmt(ptsDe(p.usd))}</b></div>`).join("")}</div>
+  <p class="nota">${o.cat === "encuestas" ? "Respondé con sinceridad: si la empresa detecta respuestas al azar, la encuesta no se paga." : `Tenés que ser usuario nuevo de ${o.cat === "juegos" ? "este juego" : "esta app"} (nunca instalado antes). Los puntos de cada paso se suman solos cuando la empresa lo confirma. ${tiempo(o)} para cumplirlo.`}</p>
+  <button class="btn" id="fichaIr" style="width:100%">${hechos ? "Seguir" : "Empezar"}</button>
+  <button id="fichaX" style="width:100%;padding:12px;margin-top:6px;color:var(--tx2);font-weight:600">Cerrar</button>`;
+  $("ficha").hidden = false;
+  $("fichaX").onclick = () => $("ficha").hidden = true;
+  $("fichaIr").onclick = () => {
+    if (VISTA) { if (hechos < o.pasos.length) { mem.set("pasos_" + o.id, JSON.stringify(hechos + 1)); aviso(`Vista previa: así se marca el paso "${o.pasos[hechos].t}" cuando la empresa lo confirma.`, 4000); abrirFicha(o); } else aviso("¡Tarea completa!"); return; }
+    $("ficha").hidden = true; abrirMuro({ nombre: o.nombre, tipo: o.cat === "encuestas" ? "encuestas" : "tareas", url: o.url });
+  };
+}
+$("ficha").onclick = e => { if (e.target.id === "ficha") $("ficha").hidden = true; };
+$("cats").onclick = e => { const b = e.target.closest("button"); if (!b) return; catOf = b.dataset.c; verOf = 12; [...$("cats").children].forEach(x => x.classList.toggle("on", x === b)); pintarOfertas(); };
+$("ordenOf").onchange = () => { verOf = 12; pintarOfertas(); };
+$("masOf").onclick = () => { verOf += 12; pintarOfertas(); };
+document.addEventListener("click", e => { const b = e.target.closest(".of,.dcard"); if (!b) return; const o = OF.find(x => x.id === b.dataset.id); if (o) abrirFicha(o); });
 // La lista de la red se abre adentro de la app, con la barra de PuntosYa y los puntos a la vista
 let salioDeLaApp = false;
 function abrirMuro(r) {
@@ -248,7 +346,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) { if (!$("muro").hidden) salioDeLaApp = true; return; }
   if (salioDeLaApp) { salioDeLaApp = false; aviso("¡Volviste! Cuando la empresa confirme la tarea, tus puntos aparecen acá.", 4500); cargar().then(() => $("muroPts").textContent = fmt(D.total) + " pts").catch(() => {}); }
 });
-entrar().catch(e => { $("falta").textContent = "No se pudo conectar. " + e.message; });
+entrar().then(cargarOfertas).catch(e => { $("falta").textContent = "No se pudo conectar. " + e.message; });
 setInterval(() => { if (!document.hidden && D) cargar().catch(() => {}); }, 30000);
 </script>
 </body>
