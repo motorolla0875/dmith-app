@@ -318,12 +318,22 @@ function abrirFicha(o) {
   $("fichaH").innerHTML = `<div class="cab"><span class="ico" style="background:${o.color}22">${o.ico}</span><div><h3>${esc(o.nombre)}</h3><span class="nota">${o.cat === "juegos" ? "Juego" : o.cat === "apps" ? "App" : "Encuesta"} · hasta <b style="color:var(--verde2)">${fmt(ptsDe(o.usd))} puntos = ${enUsd(ptsDe(o.usd))}</b></span></div></div>
   <div class="pasos">${o.pasos.map((p, i) => `<div class="paso ${i < hechos ? "ok" : ""}"><i>${i < hechos ? "✓" : i + 1}</i><span>${esc(p.t)}</span><b style="text-align:right">${p.usd ? "+" + fmt(ptsDe(p.usd)) + " pts" : ""}<small style="display:block;font-size:12px;color:var(--tx2);font-weight:600">${p.usd ? "= " + enUsd(ptsDe(p.usd)) : ""}</small></b></div>`).join("")}</div>
   <p class="nota">${o.cat === "encuestas" ? "Respondé con sinceridad: si la empresa detecta respuestas al azar, la encuesta no se paga." : `Tenés que ser usuario nuevo de ${o.cat === "juegos" ? "este juego" : "esta app"} (nunca instalado antes). Los puntos de cada paso se suman solos cuando la empresa lo confirma. ${tiempo(o)} para cumplirlo.`}</p>
-  <button class="btn" id="fichaIr" style="width:100%">${hechos ? "Seguir" : "Empezar"}</button>
+  <button class="btn" id="fichaIr" style="width:100%" ${hechos >= o.pasos.length ? "disabled" : ""}>${hechos >= o.pasos.length ? "Tarea completa ✓" : hechos ? "Seguir" : "Empezar"}</button>
   <button id="fichaX" style="width:100%;padding:12px;margin-top:6px;color:var(--tx2);font-weight:600">Cerrar</button>`;
   $("ficha").hidden = false;
   $("fichaX").onclick = () => $("ficha").hidden = true;
   $("fichaIr").onclick = () => {
-    if (VISTA) { if (hechos < o.pasos.length) { mem.set("pasos_" + o.id, JSON.stringify(hechos + 1)); aviso(`Vista previa: así se marca el paso "${o.pasos[hechos].t}" cuando la empresa lo confirma.`, 4000); abrirFicha(o); } else aviso("¡Tarea completa!"); return; }
+    if (VISTA) {
+      if (hechos >= o.pasos.length) return aviso("Ya completaste esta tarea ✓");
+      const p = o.pasos[hechos]; mem.set("pasos_" + o.id, JSON.stringify(hechos + 1));
+      const fin = hechos + 1 === o.pasos.length;
+      (async () => {
+        if (p.usd) { const j = await api("/demo/completar", { method: "POST", body: JSON.stringify({ nombre: `${o.nombre}: ${p.t}`, usd: p.usd }) }); await cargar(); aviso(`${fin ? "¡Tarea completa! " : "¡Paso cumplido! "}+${fmt(j.pts)} pts (= ${enUsd(j.pts)})`, 3500); }
+        else aviso("¡Paso cumplido! Seguí con el siguiente para cobrar.", 3000);
+        abrirFicha(o);
+      })().catch(e => aviso(e.message));
+      return;
+    }
     $("ficha").hidden = true; abrirMuro({ nombre: o.nombre, tipo: o.cat === "encuestas" ? "encuestas" : "tareas", url: o.url });
   };
 }
