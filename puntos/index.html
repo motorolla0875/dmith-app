@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e3b2c">
+<title>PuntosYa — Ganá dinero con encuestas y tareas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--verde:#0e3b2c;--verde2:#14533e;--menta:#d9f2e6;--oro:#f5b82e;--oro2:#ffd66b;--fondo:#f4f7f5;--tx:#13201b;--tx2:#5d6f67;--linea:#dfe8e3;--rojo:#d9534f;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--fondo);color:var(--tx);font-family:Inter,system-ui,sans-serif;font-size:15px}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+[hidden]{display:none!important}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px calc(96px + var(--sab))}
+header{background:var(--verde);color:#fff;padding:calc(var(--sat) + 14px) 0 64px;border-radius:0 0 28px 28px}
+header .wrap{padding-bottom:0;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:22px;display:flex;align-items:center;gap:8px}
+.logo i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--oro2),var(--oro) 60%,#c98a0c);display:inline-block;box-shadow:inset 0 -2px 0 #0002}
+.demo{background:#ffffff22;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.saldo{margin:-48px auto 0;background:#fff;border-radius:22px;padding:20px;box-shadow:0 10px 30px #0e3b2c1f;position:relative}
+.saldo small{color:var(--tx2);font-weight:500}
+.cifra{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:46px;line-height:1.05;margin:4px 0 2px;display:flex;align-items:center;gap:10px}
+.cifra i{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--oro2),var(--oro) 60%,#c98a0c);box-shadow:inset 0 -3px 0 #0002}
+.usd{color:var(--verde2);font-weight:600}
+.barra{height:10px;background:var(--menta);border-radius:6px;margin:14px 0 6px;overflow:hidden}
+.barra b{display:block;height:100%;background:linear-gradient(90deg,var(--verde2),#2bb673);border-radius:6px;transition:width .5s}
+.meta{display:flex;justify-content:space-between;color:var(--tx2);font-size:13px}
+.pend{margin-top:10px;font-size:13px;color:var(--tx2);background:var(--fondo);border-radius:10px;padding:8px 10px}
+h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:20px;margin:26px 0 10px}
+.tarjetas{display:grid;gap:10px}
+.tar{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:14px;text-align:left;width:100%}
+.tar .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none}
+.tar b{display:block;font-size:15px}.tar span{color:var(--tx2);font-size:13px}
+.tar .pts{margin-left:auto;font-weight:700;color:var(--verde2);white-space:nowrap}
+.tar:active{transform:scale(.98)}
+.vacio{background:#fff;border:1px dashed var(--linea);border-radius:16px;padding:18px;color:var(--tx2);text-align:center}
+.hist{background:#fff;border:1px solid var(--linea);border-radius:16px;overflow:hidden}
+.hist div{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-top:1px solid var(--linea);font-size:14px}
+.hist div:first-child{border-top:0}
+.hist em{font-style:normal;color:var(--tx2);font-size:12px;display:block}
+.mas{color:var(--verde2);font-weight:700}.menos{color:var(--rojo);font-weight:700}
+form{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:16px;display:grid;gap:10px}
+input{font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--linea);border-radius:12px;background:var(--fondo);width:100%}
+.btn{background:var(--verde);color:#fff;font-weight:700;padding:14px;border-radius:12px;font-size:16px}
+.btn:disabled{opacity:.45}
+.nota{color:var(--tx2);font-size:13px;line-height:1.5}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linea);display:flex;justify-content:center;padding:6px 0 calc(6px + var(--sab));z-index:10}
+nav button{flex:1;max-width:130px;display:grid;justify-items:center;gap:2px;padding:6px;font-size:12px;color:var(--tx2);font-weight:600}
+nav button.on{color:var(--verde)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#muro{position:fixed;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column}
+#muro .top{display:flex;align-items:center;gap:10px;padding:calc(var(--sat) + 10px) 12px 10px;border-bottom:1px solid var(--linea)}
+#muro iframe{flex:1;border:0;width:100%}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sab));background:var(--tx);color:#fff;padding:12px 16px;border-radius:12px;z-index:30;max-width:90%;text-align:center;font-weight:500}
+.chip{display:inline-block;background:var(--menta);color:var(--verde);font-weight:700;border-radius:8px;padding:2px 8px;font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo"><i></i>PuntosYa</div><span class="demo" id="modoDemo" hidden>MODO PRUEBA</span></div></header>
+
+<div class="wrap">
+  <section class="saldo">
+    <small>Tus puntos</small>
+    <div class="cifra"><i></i><span id="pts">0</span></div>
+    <div class="usd" id="usd">= US$0,00</div>
+    <div class="barra"><b id="barra" style="width:0"></b></div>
+    <div class="meta"><span id="falta">Cargando…</span><span id="minimo"></span></div>
+    <div class="pend" id="pend" hidden></div>
+  </section>
+
+  <!-- GANAR -->
+  <div id="vGanar">
+    <h2>Ganá puntos</h2>
+    <div class="tarjetas" id="redes"></div>
+    <div id="bloqueDemo" hidden>
+      <h2>Tareas de prueba <span class="chip">simuladas</span></h2>
+      <p class="nota">Esto es para probar cómo funciona. No es plata real: así se vería cuando una red de ofertas te acredita una tarea.</p>
+      <div class="tarjetas" id="demos"></div>
+    </div>
+  </div>
+
+  <!-- RETIRAR -->
+  <div id="vRetirar" hidden>
+    <h2>Retirar a PayPal</h2>
+    <form id="fRetiro">
+      <label class="nota" for="paypal">Tu mail de PayPal</label>
+      <input id="paypal" type="email" placeholder="tuemail@ejemplo.com" autocomplete="email" required>
+      <button class="btn" id="bRetiro">Retirar</button>
+      <p class="nota" id="notaRetiro"></p>
+    </form>
+    <h2>Tus retiros</h2>
+    <div class="hist" id="retiros"></div>
+  </div>
+
+  <!-- HISTORIAL -->
+  <div id="vHist" hidden>
+    <h2>Movimientos</h2>
+    <div class="hist" id="hist"></div>
+    <h2>Cómo funciona</h2>
+    <p class="nota">Completás encuestas y tareas de empresas (probar apps, juegos, registrarte en servicios). Cuando la empresa confirma la tarea, te damos puntos. <b id="equiv"></b>. Los puntos quedan disponibles para retirar a los <b id="dias"></b> días, para verificar que las tareas sean válidas. Es para mayores de 18 años. Una cuenta por persona.</p>
+  </div>
+</div>
+
+<nav>
+  <button data-v="vGanar" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.4 1.3-2 3-2s3 .6 3 2-1.3 1.8-3 2.2-3 .9-3 2.3 1.3 2 3 2 3-.6 3-2"/></svg>Ganar</button>
+  <button data-v="vRetirar"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Retirar</button>
+  <button data-v="vHist"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Movimientos</button>
+</nav>
+
+<div id="muro" hidden><div class="top"><button id="muroX" class="btn" style="padding:8px 14px">✕ Cerrar</button><b id="muroNom"></b></div><iframe id="muroF" allow="clipboard-write"></iframe></div>
+<div id="toast" hidden></div>
+
+<script>
+"use strict";
+const API = "https://dmith.app/api/puntos";
+const $ = id => document.getElementById(id);
+const mem = { get: k => { try { return localStorage.getItem("py_" + k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem("py_" + k, v); } catch (e) {} } };
+let token = mem.get("token"), D = null;
+const fmt = n => Math.round(n).toLocaleString("es-AR");
+const usd = n => "US$" + (n).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+function aviso(t, ms = 2800) { const e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => e.hidden = true, ms); }
+async function api(ruta, op = {}) {
+  const r = await fetch(API + ruta, { ...op, headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) } });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Error"); return j;
+}
+async function entrar() {
+  if (!token) {
+    let disp = mem.get("disp"); if (!disp) { disp = "d" + crypto.getRandomValues(new Uint32Array(4)).join(""); mem.set("disp", disp); }
+    const j = await api("/registro", { method: "POST", body: JSON.stringify({ dispositivo: disp }) });
+    token = j.token; mem.set("token", token);
+  }
+  await cargar();
+}
+async function cargar() {
+  D = await api("/yo"); const c = D.config;
+  $("pts").textContent = fmt(D.total);
+  $("usd").textContent = "= " + usd(D.total / c.puntosPorDolar);
+  const pct = Math.min(100, D.disponible / c.minimoRetiro * 100);
+  $("barra").style.width = pct + "%";
+  $("falta").textContent = D.disponible >= c.minimoRetiro ? "¡Ya podés retirar!" : `Te faltan ${fmt(c.minimoRetiro - D.disponible)} para retirar`;
+  $("minimo").textContent = "Mínimo " + usd(c.minimoRetiro / c.puntosPorDolar);
+  $("pend").hidden = !D.pendiente; $("pend").textContent = `${fmt(D.pendiente)} puntos en verificación (disponibles en hasta ${c.diasEspera} días)`;
+  $("modoDemo").hidden = !c.demo; $("bloqueDemo").hidden = !c.demo;
+  $("equiv").textContent = `${fmt(c.puntosPorDolar)} puntos = US$1`; $("dias").textContent = c.diasEspera;
+  // redes
+  const ICO = { encuestas: ["📝", "#e6f0ff"], tareas: ["🎮", "#fff2d6"] };
+  $("redes").innerHTML = c.redes.length ? "" : '<div class="vacio">Pronto vas a ver acá encuestas y tareas pagas.</div>';
+  c.redes.forEach(r => {
+    const b = document.createElement("button"); b.className = "tar";
+    const [ic, bg] = ICO[r.tipo] || ["⭐", "#eee"];
+    b.innerHTML = `<span class="ico" style="background:${bg}">${ic}</span><span><b>${esc(r.nombre)}</b><span>${r.tipo === "encuestas" ? "Respondé y cobrá por cada encuesta" : "Probá apps y juegos, cobrá por misión"}</span></span><span class="pts">Abrir ›</span>`;
+    b.onclick = () => { $("muroNom").textContent = r.nombre; $("muroF").src = r.url; $("muro").hidden = false; };
+    $("redes").appendChild(b);
+  });
+  // demo
+  if (c.demo && !$("demos").children.length) {
+    [["Encuesta sobre compras", 0.6, "📝"], ["Llegá al nivel 10 en un juego", 2.5, "🎮"], ["Registrate en una app de música", 1.2, "🎧"], ["Encuesta corta de 3 minutos", 0.3, "📝"]].forEach(([n, u, ic]) => {
+      const b = document.createElement("button"); b.className = "tar";
+      b.innerHTML = `<span class="ico" style="background:#f1f1f1">${ic}</span><span><b>${n}</b><span>La red paga ${usd(u)}</span></span><span class="pts">+${fmt(u * c.puntosPorDolar * 0.6)}</span>`;
+      b.onclick = async () => { try { const j = await api("/demo/completar", { method: "POST", body: JSON.stringify({ nombre: n, usd: u }) }); aviso(`+${fmt(j.pts)} puntos`); cargar(); } catch (e) { aviso(e.message); } };
+      $("demos").appendChild(b);
+    });
+  }
+  // historial y retiros
+  const fecha = t => new Date(t).toLocaleDateString("es-AR", { day: "numeric", month: "short" });
+  $("hist").innerHTML = D.historial.length ? D.historial.map(m => `<div><span>${esc(m.motivo)}<em>${fecha(m.t)}</em></span><span class="${m.pts >= 0 ? "mas" : "menos"}">${m.pts >= 0 ? "+" : ""}${fmt(m.pts)}</span></div>`).join("") : '<div><span class="nota">Todavía no tenés movimientos.</span></div>';
+  const EST = { pendiente: "En revisión", pagado: "Pagado ✓", rechazado: "Rechazado" };
+  $("retiros").innerHTML = D.retiros.length ? D.retiros.map(r => `<div><span>${usd(r.usd)}<em>${fecha(r.t)}</em></span><span>${EST[r.estado]}</span></div>`).join("") : '<div><span class="nota">Todavía no pediste retiros.</span></div>';
+  const puede = D.disponible >= c.minimoRetiro;
+  $("bRetiro").disabled = !puede;
+  $("notaRetiro").textContent = puede ? `Vas a retirar ${usd(Math.floor(D.disponible) / c.puntosPorDolar)}. Revisamos y pagamos en pocos días.` : `Necesitás ${fmt(c.minimoRetiro)} puntos disponibles. Tenés ${fmt(D.disponible)}.`;
+  const pp = mem.get("paypal"); if (pp && !$("paypal").value) $("paypal").value = pp;
+}
+$("fRetiro").onsubmit = async e => {
+  e.preventDefault(); const pp = $("paypal").value.trim(); mem.set("paypal", pp);
+  try { const j = await api("/retiro", { method: "POST", body: JSON.stringify({ paypal: pp }) }); aviso(`Pediste ${usd(j.usd)}. Te avisamos cuando esté pagado.`, 4000); cargar(); }
+  catch (e2) { aviso(e2.message); }
+};
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  ["vGanar", "vRetirar", "vHist"].forEach(v => $(v).hidden = v !== b.dataset.v); scrollTo(0, 0);
+});
+$("muroX").onclick = () => { $("muro").hidden = true; $("muroF").src = "about:blank"; cargar().catch(() => {}); };
+entrar().catch(e => { $("falta").textContent = "No se pudo conectar. " + e.message; });
+setInterval(() => { if (!document.hidden && D) cargar().catch(() => {}); }, 30000);
+</script>
+</body>
+</html>
