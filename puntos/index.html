@@ -11,7 +11,7 @@
 :root{--verde:#0e3b2c;--verde2:#14533e;--menta:#d9f2e6;--oro:#f5b82e;--oro2:#ffd66b;--fondo:#f4f7f5;--tx:#13201b;--tx2:#5d6f67;--linea:#dfe8e3;--rojo:#d9534f;
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--fondo);color:var(--tx);font-family:Inter,system-ui,sans-serif;font-size:15px}
+body{margin:0;overflow-x:hidden;background:var(--fondo);color:var(--tx);font-family:Inter,system-ui,sans-serif;font-size:15px}
 button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 [hidden]{display:none!important}
 .wrap{max-width:520px;margin:0 auto;padding:0 16px calc(96px + var(--sab))}
@@ -73,6 +73,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 .of .tx{min-width:0;flex:1}.of b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .of .tx span:not(.etq){color:var(--tx2);font-size:13px;display:block}
 .of .etq{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-top:3px;background:var(--fondo);color:var(--tx2)}
+.of .etq.tipo{background:#fff2d6;color:#8a5a00}.of .etq.tipo.app{background:#efe6ff;color:#5b3fa8}.of .etq.tipo.enc{background:#e6f0ff;color:#2457b5}
 .of .etq.nuevo{background:#e6f0ff;color:#2457b5}.of .etq.facil{background:var(--menta);color:var(--verde)}
 .of .pts2{text-align:right;flex:none}.of .pts2 b{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--verde2);font-size:18px}
 .of .pts2 span{font-size:11px;color:var(--tx2);display:block}.of .pts2 .eq{font-size:13px;font-weight:700;color:var(--verde2)}
@@ -111,6 +112,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
   <!-- GANAR -->
   <div id="vGanar">
     <div id="bloqueOf" hidden>
+      <p class="nota" id="introOf" style="margin:18px 0 0;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:10px 12px">👋 Elegí una tarea, hacela y cobrá en dólares a tu PayPal.</p>
       <h2>Destacadas del día</h2>
       <div class="dest" id="dest"></div>
       <h2>Todas las tareas</h2>
@@ -278,16 +280,16 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
 // ---- Lista unificada de tareas (juegos y apps de todas las redes, con diseño propio) ----
 function ofertasDeEjemplo() {
   const J = [["Reino de Dragones","🐉","#5b3fa8"],["Granja Feliz","🐄","#3f8a3a"],["Ciudad Torre","🏙️","#2f5d9e"],["Piratas del Mar","🏴‍☠️","#1f4e6b"],["Cocina Rápida","🍳","#c0562a"],["Fútbol Manager","⚽","#2f7d4f"],["Bloques Mágicos","🧩","#8a3fa8"],["Carreras Turbo","🏎️","#b3302f"],["Aldea Vikinga","🛡️","#6b4a2f"],["Joyas Brillantes","💎","#2a8aa0"],["Zoológico Loco","🦁","#c28a1c"],["Solitario Clásico","🃏","#2f6b4f"],["Palabras Cruzadas","🔤","#4a5fa8"],["Mundo Zombie","🧟","#4f6b2f"],["Reina de la Moda","👗","#c23f7d"],["Bingo Fiesta","🎱","#a8303f"],["Isla Tropical","🏝️","#1c9a8a"],["Castillo de Cartas","🏰","#6b3fa8"],["Pesca Extrema","🎣","#2f6e9e"],["Mahjong Zen","🀄","#8a2f2f"],["Dino Aventura","🦖","#5a8a2f"],["Burbujas Pop","🫧","#3f7dc2"],["Mini Golf 3D","⛳","#3f9a4f"],["Tanques en Guerra","🪖","#5a5a3f"],["Tienda de Dulces","🍭","#d04f8a"],["Ajedrez Online","♟️","#3f3f4f"]];
-  const A = [["Billetera Digital","💳","#1f5e8a","Registrate y verificá tu cuenta"],["App de Música","🎧","#8a2fa8","Creá tu cuenta gratis"],["Delivery de Comida","🛵","#d0542a","Hacé tu primer pedido"],["Curso de Inglés","📚","#2f7d9e","Completá la primera lección"],["App de Fitness","💪","#c2302f","Registrate y hacé 1 rutina"],["Cashback Compras","🛍️","#3f8a5a","Creá tu cuenta"],["Citas Online","💬","#c23f6b","Completá tu perfil"],["Noticias al Día","📰","#4f4f6b","Instalá y abrila 3 días"]];
-  const S = [["Encuesta sobre compras online","📝",1.1,"10 min"],["Tu opinión sobre streaming","📺",0.8,"7 min"],["Encuesta de 3 minutos","⏱️",0.3,"3 min"],["Hábitos de comida","🍕",0.9,"8 min"],["Encuesta de autos","🚗",1.4,"12 min"],["Tecnología y celulares","📱",1.0,"9 min"]];
+  const A = [["Billetera Digital","💳","#1f5e8a","creá y verificá tu cuenta"],["App de Música","🎧","#8a2fa8","creá tu cuenta gratis"],["Delivery de Comida","🛵","#d0542a","hacé tu primer pedido"],["Curso de Inglés","📚","#2f7d9e","completá la primera lección"],["App de Fitness","💪","#c2302f","hacé tu primera rutina"],["Cashback Compras","🛍️","#3f8a5a","creá tu cuenta gratis"],["Citas Online","💬","#c23f6b","completá tu perfil"],["Noticias al Día","📰","#4f4f6b","abrila 3 días seguidos"]];
+  const S = [["Encuesta sobre compras online","📝",1.1,"10 min","compras online"],["Encuesta sobre streaming","📺",0.8,"7 min","series y películas"],["Encuesta rápida","⏱️",0.3,"3 min","temas generales"],["Encuesta de comida","🍕",0.9,"8 min","hábitos de comida"],["Encuesta de autos","🚗",1.4,"12 min","autos"],["Encuesta de tecnología","📱",1.0,"9 min","celulares y tecnología"]];
   let n = 0, out = [];
   J.forEach(([nom, ic, col], i) => {
     const niv = [5, 10, 20, 30, 50][i % 5], usd = [0.8, 1.6, 3.2, 5.5, 9][i % 5] * (1 + (i % 3) * .15);
-    const pasos = [["Instalá y abrí el juego", .1], [`Llegá al nivel ${Math.round(niv / 2)}`, .3], [`Llegá al nivel ${niv}`, .6]];
-    out.push({ id: "j" + i, red: ["ayeT", "AdGem", "BitLabs"][i % 3], cat: "juegos", nombre: nom, ico: ic, color: col, resumen: `Llegá al nivel ${niv}`, usd: +usd.toFixed(2), dias: niv <= 10 ? 1 : niv <= 20 ? 3 : niv <= 30 ? 7 : 14, nuevo: i % 6 === 0, pasos: pasos.map(([t, f]) => ({ t, usd: +(usd * f).toFixed(2) })), orden: n++ });
+    const pasos = [["Descargá el juego gratis desde Play Store y abrilo", .1], [`Jugá hasta el nivel ${Math.round(niv / 2)}`, .3], [`Seguí jugando hasta el nivel ${niv}`, .6]];
+    out.push({ id: "j" + i, red: ["ayeT", "AdGem", "BitLabs"][i % 3], cat: "juegos", nombre: nom, ico: ic, color: col, resumen: `Descargá y jugá ${nom} hasta el nivel ${niv}`, usd: +usd.toFixed(2), dias: niv <= 10 ? 1 : niv <= 20 ? 3 : niv <= 30 ? 7 : 14, nuevo: i % 6 === 0, pasos: pasos.map(([t, f]) => ({ t, usd: +(usd * f).toFixed(2) })), orden: n++ });
   });
-  A.forEach(([nom, ic, col, res], i) => { const usd = [1.2, 0.9, 3, 0.7, 1.5, 0.6, 1.1, 0.5][i]; out.push({ id: "a" + i, red: ["AdGem", "ayeT"][i % 2], cat: "apps", nombre: nom, ico: ic, color: col, resumen: res, usd, dias: 1, nuevo: i === 2, pasos: [{ t: res, usd }], orden: n++ }); });
-  S.forEach(([nom, ic, usd, dur], i) => out.push({ id: "s" + i, red: "CPX", cat: "encuestas", nombre: nom, ico: ic, color: "#2457b5", resumen: "Encuesta de " + dur, usd, dias: 0, nuevo: i === 1, pasos: [{ t: "Respondé la encuesta completa", usd }], orden: n++ }));
+  A.forEach(([nom, ic, col, res], i) => { const usd = [1.2, 0.9, 3, 0.7, 1.5, 0.6, 1.1, 0.5][i]; out.push({ id: "a" + i, red: ["AdGem", "ayeT"][i % 2], cat: "apps", nombre: nom, ico: ic, color: col, resumen: `Descargá ${nom} y ${res}`, usd, dias: 1, nuevo: i === 2, pasos: [{ t: "Descargá la app gratis desde Play Store", usd: 0 }, { t: res[0].toUpperCase() + res.slice(1), usd }], orden: n++ }); });
+  S.forEach(([nom, ic, usd, dur, tema], i) => out.push({ id: "s" + i, red: "CPX", cat: "encuestas", nombre: nom, ico: ic, color: "#2457b5", resumen: `Respondé una encuesta sobre ${tema} (${dur})`, usd, dias: 0, nuevo: i === 1, pasos: [{ t: "Respondé la encuesta completa", usd }], orden: n++ }));
   return out;
 }
 const CATS = [["todas", "Todas"], ["juegos", "🎮 Juegos"], ["apps", "📲 Apps"], ["encuestas", "📝 Encuestas"], ["rapidas", "⚡ Rápidas"]];
@@ -308,13 +310,13 @@ function pintarOfertas() {
   const ord = $("ordenOf").value;
   l.sort(ord === "pagan" ? (a, b) => b.usd - a.usd : ord === "faciles" ? (a, b) => a.dias - b.dias || a.usd - b.usd : (a, b) => (b.nuevo - a.nuevo) || b.orden - a.orden);
   $("cuentaOf").textContent = `${l.length} tareas`;
-  $("ofertas").innerHTML = l.slice(0, verOf).map(o => `<button class="of" data-id="${o.id}"><span class="ico" style="background:${o.color}22">${o.ico}</span><span class="tx"><b>${esc(o.nombre)}</b><span>${esc(o.resumen)}${o.pasos.length > 1 ? ` · ${o.pasos.length} pasos` : ""}</span>${o.nuevo ? '<span class="etq nuevo">Nueva</span> ' : ""}${o.dias <= 1 ? '<span class="etq facil">Rápida</span>' : ""}</span><span class="pts2"><b>+${fmt(ptsDe(o.usd))}</b><span class="eq">${enUsd(ptsDe(o.usd))}</span><span>${tiempo(o)}</span></span></button>`).join("");
+  $("ofertas").innerHTML = l.slice(0, verOf).map(o => `<button class="of" data-id="${o.id}"><span class="ico" style="background:${o.color}22">${o.ico}</span><span class="tx"><b>${esc(o.nombre)}</b><span>${esc(o.resumen)}</span><span class="etq tipo ${o.cat === "apps" ? "app" : o.cat === "encuestas" ? "enc" : ""}">${o.cat === "juegos" ? "🎮 Juego" : o.cat === "apps" ? "📲 App" : "📝 Encuesta"}</span> ${o.nuevo ? '<span class="etq nuevo">Nueva</span> ' : ""}${o.dias <= 1 ? '<span class="etq facil">Rápida</span>' : ""}</span><span class="pts2"><b>+${fmt(ptsDe(o.usd))}</b><span class="eq">${enUsd(ptsDe(o.usd))}</span><span>${tiempo(o)}</span></span></button>`).join("");
   $("masOf").hidden = l.length <= verOf;
 }
 function abrirFicha(o) {
   const hechos = JSON.parse(mem.get("pasos_" + o.id) || "0");
   $("fichaH").innerHTML = `<div class="cab"><span class="ico" style="background:${o.color}22">${o.ico}</span><div><h3>${esc(o.nombre)}</h3><span class="nota">${o.cat === "juegos" ? "Juego" : o.cat === "apps" ? "App" : "Encuesta"} · hasta <b style="color:var(--verde2)">${fmt(ptsDe(o.usd))} puntos = ${enUsd(ptsDe(o.usd))}</b></span></div></div>
-  <div class="pasos">${o.pasos.map((p, i) => `<div class="paso ${i < hechos ? "ok" : ""}"><i>${i < hechos ? "✓" : i + 1}</i><span>${esc(p.t)}</span><b style="text-align:right">+${fmt(ptsDe(p.usd))}<small style="display:block;font-size:12px;color:var(--tx2);font-weight:600">${enUsd(ptsDe(p.usd))}</small></b></div>`).join("")}</div>
+  <div class="pasos">${o.pasos.map((p, i) => `<div class="paso ${i < hechos ? "ok" : ""}"><i>${i < hechos ? "✓" : i + 1}</i><span>${esc(p.t)}</span><b style="text-align:right">${p.usd ? "+" + fmt(ptsDe(p.usd)) : ""}<small style="display:block;font-size:12px;color:var(--tx2);font-weight:600">${p.usd ? enUsd(ptsDe(p.usd)) : ""}</small></b></div>`).join("")}</div>
   <p class="nota">${o.cat === "encuestas" ? "Respondé con sinceridad: si la empresa detecta respuestas al azar, la encuesta no se paga." : `Tenés que ser usuario nuevo de ${o.cat === "juegos" ? "este juego" : "esta app"} (nunca instalado antes). Los puntos de cada paso se suman solos cuando la empresa lo confirma. ${tiempo(o)} para cumplirlo.`}</p>
   <button class="btn" id="fichaIr" style="width:100%">${hechos ? "Seguir" : "Empezar"}</button>
   <button id="fichaX" style="width:100%;padding:12px;margin-top:6px;color:var(--tx2);font-weight:600">Cerrar</button>`;
