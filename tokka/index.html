@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e3b2c">
+<title>Tokka — Earn money playing games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--verde:#0e3b2c;--verde2:#14533e;--menta:#d9f2e6;--oro:#f5b82e;--oro2:#ffd66b;--fondo:#f4f7f5;--tx:#13201b;--tx2:#5d6f67;--linea:#dfe8e3;--rojo:#d9534f;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow-x:hidden;background:var(--fondo);color:var(--tx);font-family:Inter,system-ui,sans-serif;font-size:15px}
+button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
+[hidden]{display:none!important}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px calc(96px + var(--sab))}
+header{background:var(--verde);color:#fff;padding:calc(var(--sat) + 14px) 0 64px;border-radius:0 0 28px 28px}
+header .wrap{padding-bottom:0;display:flex;align-items:center;gap:10px}
+header .logo{margin-right:auto}
+#idioma{font:inherit;font-size:13px;font-weight:700;color:#fff;background:#ffffff22;border:0;border-radius:20px;padding:5px 8px}
+#idioma option{color:#13201b}
+a{color:var(--verde2);font-weight:600}
+.logo{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:22px;display:flex;align-items:center;gap:8px}
+.logo i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--oro2),var(--oro) 60%,#c98a0c);display:inline-block;box-shadow:inset 0 -2px 0 #0002}
+.demo{background:#ffffff22;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.saldo{margin:-48px auto 0;background:#fff;border-radius:22px;padding:20px;box-shadow:0 10px 30px #0e3b2c1f;position:relative}
+.saldo small{color:var(--tx2);font-weight:500}
+.cifra{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:46px;line-height:1.05;margin:4px 0 2px;display:flex;align-items:center;gap:10px}
+.cifra i{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--oro2),var(--oro) 60%,#c98a0c);box-shadow:inset 0 -3px 0 #0002}
+.usd{color:var(--verde2);font-weight:600}
+.barra{height:10px;background:var(--menta);border-radius:6px;margin:14px 0 6px;overflow:hidden}
+.barra b{display:block;height:100%;background:linear-gradient(90deg,var(--verde2),#2bb673);border-radius:6px;transition:width .5s}
+.meta{display:flex;justify-content:space-between;color:var(--tx2);font-size:13px}
+.pend{margin-top:10px;font-size:13px;color:var(--tx2);background:var(--fondo);border-radius:10px;padding:8px 10px}
+h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:20px;margin:26px 0 10px}
+.tarjetas{display:grid;gap:10px}
+.tar{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:14px;text-align:left;width:100%}
+.tar .ico{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none}
+.tar b{display:block;font-size:15px}.tar span{color:var(--tx2);font-size:13px}
+.tar .pts{margin-left:auto;font-weight:700;color:var(--verde2);white-space:nowrap}
+.tar:active{transform:scale(.98)}
+.vacio{background:#fff;border:1px dashed var(--linea);border-radius:16px;padding:18px;color:var(--tx2);text-align:center}
+.hist{background:#fff;border:1px solid var(--linea);border-radius:16px;overflow:hidden}
+.hist div{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-top:1px solid var(--linea);font-size:14px}
+.hist div:first-child{border-top:0}
+.hist em{font-style:normal;color:var(--tx2);font-size:12px;display:block}
+.mas{color:var(--verde2);font-weight:700}.menos{color:var(--rojo);font-weight:700}
+form{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:16px;display:grid;gap:10px}
+input{font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--linea);border-radius:12px;background:var(--fondo);width:100%}
+.btn{background:var(--verde);color:#fff;font-weight:700;padding:14px;border-radius:12px;font-size:16px}
+.btn:disabled{opacity:.45}
+.nota{color:var(--tx2);font-size:13px;line-height:1.5}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linea);display:flex;justify-content:center;padding:6px 0 calc(6px + var(--sab));z-index:10}
+nav button{flex:1;max-width:130px;display:grid;justify-items:center;gap:2px;padding:6px;font-size:12px;color:var(--tx2);font-weight:600}
+nav button.on{color:var(--verde)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#muro{position:fixed;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column}
+#muro .top{display:flex;align-items:center;gap:10px;padding:calc(var(--sat) + 10px) 12px 10px;border-bottom:1px solid var(--linea);background:#fff}
+#muro iframe{flex:1;border:0;width:100%}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sab));background:var(--tx);color:#fff;padding:12px 16px;border-radius:12px;z-index:30;max-width:90%;text-align:center;font-weight:500}
+.chip{display:inline-block;background:var(--menta);color:var(--verde);font-weight:700;border-radius:8px;padding:2px 8px;font-size:12px}
+.dest{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.dest::-webkit-scrollbar{display:none}
+.dcard{flex:none;width:230px;scroll-snap-align:start;border-radius:18px;padding:14px;color:#fff;text-align:left;display:grid;gap:6px;position:relative;overflow:hidden}
+.dcard .dico{width:48px;height:48px;border-radius:14px;background:#ffffff2b;display:grid;place-items:center;font-size:26px}
+.dcard b{font-size:16px}.dcard span{font-size:13px;opacity:.9}
+.dcard .dpts{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:22px;color:var(--oro2)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:4px -16px 10px;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:8px 14px;border-radius:20px;background:#fff;border:1px solid var(--linea);font-weight:600;font-size:14px;color:var(--tx2)}
+.chips button.on{background:var(--verde);border-color:var(--verde);color:#fff}
+.orden{display:flex;justify-content:space-between;align-items:center;color:var(--tx2);font-size:13px;margin-bottom:8px}
+.orden select{font:inherit;font-size:13px;font-weight:600;color:var(--verde);border:0;background:none}
+.of{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--linea);border-radius:16px;padding:12px;text-align:left;width:100%}
+.of .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;flex:none}
+.of .tx{min-width:0;flex:1}.of b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of .tx span:not(.etq){color:var(--tx2);font-size:13px;display:block}
+.of .etq{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-top:3px;background:var(--fondo);color:var(--tx2)}
+.of .etq.tipo{background:#fff2d6;color:#8a5a00}.of .etq.tipo.app{background:#efe6ff;color:#5b3fa8}.of .etq.tipo.enc{background:#e6f0ff;color:#2457b5}
+.of .etq.nuevo{background:#e6f0ff;color:#2457b5}.of .etq.facil{background:var(--menta);color:var(--verde)}
+.of .pts2{text-align:right;flex:none}.of .pts2 b{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--verde2);font-size:18px}
+.of .pts2 span{font-size:11px;color:var(--tx2);display:block}.of .pts2 .eq{font-size:13px;font-weight:700;color:var(--verde2)}
+.masOf{width:100%;padding:12px;margin-top:10px;border-radius:12px;background:#fff;border:1px solid var(--linea);font-weight:700;color:var(--verde)}
+#ficha{position:fixed;inset:0;z-index:25;background:#0008;display:flex;align-items:flex-end}
+#ficha .hoja{background:#fff;width:100%;max-width:520px;margin:0 auto;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + var(--sab));max-height:88vh;overflow:auto}
+#ficha .cab{display:flex;gap:14px;align-items:center}
+#ficha .cab .ico{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:32px;flex:none}
+#ficha h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;font-size:20px}
+.pasos{display:grid;gap:8px;margin:16px 0}
+.paso{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--linea);border-radius:12px}
+.paso i{width:26px;height:26px;border-radius:50%;border:2px solid var(--linea);flex:none;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:var(--tx2)}
+.paso.ok i{background:var(--verde2);border-color:var(--verde2);color:#fff}
+.paso span{flex:1}.paso b{color:var(--verde2)}
+</style>
+
+<script src="lang.js?v=1"></script>
+</head>
+<body>
+<header><div class="wrap"><div class="logo"><i></i>Tokka</div><span class="demo" id="modoDemo" hidden></span><select id="idioma" aria-label="Language"><option value="en">EN</option><option value="es">ES</option><option value="pt">PT</option></select></div></header>
+
+<div class="wrap">
+  <section class="saldo">
+    <small data-t="yourPoints"></small>
+    <div class="cifra"><i></i><span id="pts">0</span></div>
+    <div class="usd" id="usd"></div>
+    <div class="barra"><b id="barra" style="width:0"></b></div>
+    <div class="meta"><span id="falta" data-t="loading"></span><span id="minimo"></span></div>
+    <div class="pend" id="pend" hidden></div>
+    <div class="pend" id="bloq" hidden style="background:#fde8e7;color:#a33" data-t="blocked"></div>
+  </section>
+  <section id="entrarG" class="saldo" style="margin-top:14px" hidden>
+    <b data-t="signinTitle"></b>
+    <p class="nota" data-t="signinNote"></p>
+    <div id="botonG"></div>
+  </section>
+
+  <!-- GANAR -->
+  <div id="vGanar">
+    <div id="bloqueOf" hidden>
+      <p class="nota" style="margin:18px 0 0;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:10px 12px" data-t="intro"></p>
+      <h2 data-t="featured"></h2>
+      <div class="dest" id="dest"></div>
+      <h2 data-t="allTasks"></h2>
+      <div class="chips" id="cats"></div>
+      <div class="orden"><span id="cuentaOf"></span><label><span data-t="sortLbl"></span> <select id="ordenOf"><option value="pagan" data-t="sortPay"></option><option value="faciles" data-t="sortEasy"></option><option value="nuevas" data-t="sortNew"></option></select></label></div>
+      <div class="tarjetas" id="ofertas"></div>
+      <button class="masOf" id="masOf" hidden data-t="moreTasks"></button>
+    </div>
+    <div id="bloqueRedes">
+      <h2 data-t="surveysH"></h2>
+      <p class="nota" style="margin-top:-4px" data-t="surveysNote"></p>
+      <div class="tarjetas" id="redes"></div>
+    </div>
+    <div id="bloqueDemo" hidden>
+      <h2><span data-t="demoH"></span> <span class="chip" data-t="demoChip"></span></h2>
+      <p class="nota" data-t="demoNote"></p>
+      <div class="tarjetas" id="demos"></div>
+    </div>
+  </div>
+
+  <!-- RETIRAR -->
+  <div id="vRetirar" hidden>
+    <h2 data-t="cashoutH"></h2>
+    <form id="fRetiro">
+      <label class="nota" for="paypal" data-t="paypalLbl"></label>
+      <input id="paypal" type="email" data-tp="paypalPh" autocomplete="email" required>
+      <button class="btn" id="bRetiro" data-t="cashoutBtn"></button>
+      <p class="nota" id="notaRetiro"></p>
+    </form>
+    <h2 data-t="yourCashouts"></h2>
+    <div class="hist" id="retiros"></div>
+  </div>
+
+  <!-- MOVIMIENTOS -->
+  <div id="vHist" hidden>
+    <h2 data-t="activityH"></h2>
+    <div class="hist" id="hist"></div>
+    <h2 data-t="howH"></h2>
+    <p class="nota" id="como"></p>
+    <p class="nota"><a href="terms.html" id="lTerms" data-t="terms"></a> · <a href="privacy.html" id="lPriv" data-t="privacy"></a></p>
+    <h2 data-t="delH"></h2>
+    <p class="nota" data-t="delNote"></p>
+    <button class="btn" id="bBorrar" style="background:#fff;color:var(--rojo);border:1px solid var(--rojo);width:100%" data-t="delBtn"></button>
+  </div>
+</div>
+
+<nav>
+  <button data-v="vGanar" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.4 1.3-2 3-2s3 .6 3 2-1.3 1.8-3 2.2-3 .9-3 2.3 1.3 2 3 2 3-.6 3-2"/></svg><span data-t="navEarn"></span></button>
+  <button data-v="vRetirar"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg><span data-t="navCash"></span></button>
+  <button data-v="vHist"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span data-t="navAct"></span></button>
+</nav>
+
+<div id="muro" hidden>
+  <div class="top">
+    <button id="muroX" data-ta="back" style="width:38px;height:38px;border-radius:50%;background:var(--fondo);font-size:18px">‹</button>
+    <div class="logo" style="font-size:17px;color:var(--verde)"><i style="width:18px;height:18px"></i>Tokka</div>
+    <span id="muroPts" style="margin-left:auto;background:var(--menta);color:var(--verde);font-weight:800;border-radius:20px;padding:6px 12px">0</span>
+  </div>
+  <div id="muroAviso" hidden style="background:#fff7e0;color:#6b5000;font-size:13px;padding:8px 14px;border-bottom:1px solid var(--linea)"><span data-t="muroNotice"></span> <button id="muroAvisoX" style="font-weight:700;color:#6b5000" data-t="gotIt"></button></div>
+  <iframe id="muroF" allow="clipboard-write"></iframe>
+</div>
+<div id="ficha" hidden><div class="hoja" id="fichaH"></div></div>
+<div id="toast" hidden></div>
+
+<script>
+"use strict";
+const API = "https://dmith.app/api/tokka";
+const $ = id => document.getElementById(id);
+const mem = { get: k => { try { return localStorage.getItem("tk_" + k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem("tk_" + k, v); } catch (e) {} } };
+
+// ---------- idioma ----------
+const L = window.TOKKA_LANGS;
+const urlLang = new URLSearchParams(location.search).get("lang");
+let LANG = urlLang || mem.get("lang") || (navigator.language || "en").slice(0, 2).toLowerCase();
+if (!L[LANG]) LANG = "en";
+const LOC = (navigator.language || "").toLowerCase().startsWith(LANG) ? navigator.language : { en: "en-US", es: "es-419", pt: "pt-BR" }[LANG];
+const T = (k, v = {}) => String(L[LANG][k] ?? L.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
+function traducir() {
+  document.documentElement.lang = LANG; document.title = T("title");
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = T(e.dataset.t));
+  document.querySelectorAll("[data-tp]").forEach(e => e.placeholder = T(e.dataset.tp));
+  document.querySelectorAll("[data-ta]").forEach(e => e.setAttribute("aria-label", T(e.dataset.ta)));
+  $("idioma").value = LANG;
+  $("lTerms").href = "terms.html?lang=" + LANG; $("lPriv").href = "privacy.html?lang=" + LANG;
+}
+traducir();
+$("idioma").onchange = () => { mem.set("lang", $("idioma").value); location.search = ""; location.reload(); };
+
+let token = mem.get("token"), D = null;
+const fmt = n => Math.round(n).toLocaleString(LOC);
+const usd = n => new Intl.NumberFormat(LOC, { style: "currency", currency: "USD" }).format(n);
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+function aviso(t, ms = 2800) { const e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => e.hidden = true, ms); }
+
+// Los mensajes del servidor vienen en español: se traducen acá
+const ERR = [["Entrá con tu cuenta de Google", "e_google"], ["Este celular ya tiene una cuenta", "e_device"], ["Desactivá la VPN o el proxy para crear", "e_vpn"],
+  ["Demasiadas cuentas", "e_toomany"], ["Poné un mail de PayPal", "e_paypal"], ["Tu cuenta está en revisión", "e_review"], ["Ya tenés un retiro", "e_pending"],
+  ["Desactivá la VPN o el proxy para retirar", "e_vpncash"], ["Ese PayPal ya está usado", "e_paypalused"], ["sin cuenta", "e_nouser"], ["retiro en revisión. Esperá", "e_delpending"]];
+function trErr(m) {
+  m = String(m || ""); const k = ERR.find(([s]) => m.includes(s)); if (k) return T(k[1]);
+  const n = m.match(/Necesitás (\d+) puntos/); if (n) return T("e_min", { n: fmt(+n[1]) });
+  return m && LANG === "es" ? m : T("e_generic");
+}
+function trMov(m) {
+  if (m.startsWith("Prueba: ")) return T("movTest") + m.slice(8);
+  if (m === "Retiro a PayPal (en revisión)") return T("movCash");
+  if (m === "Retiro rechazado (devolución de puntos)") return T("movRej");
+  if (m === "Cuenta borrada") return T("delDone");
+  if (m.startsWith("Anulada por ")) return T("movVoid") + marca(m.slice(12));
+  return marca(m);
+}
+const marca = n => (String(n).match(/\(([^)]+)\)/) || [, n])[1];
+
+// Vista previa sin servidor (en GitHub Pages o con ?vista): todo se simula en el celular
+const VISTA = location.hostname.endsWith("github.io") || new URLSearchParams(location.search).has("vista");
+function apiFalsa(ruta, op) {
+  const C = { puntosPorDolar: 1000, minimoRetiro: 5000, diasEspera: 15, demo: true,
+    redes: [{ id: "cpx", nombre: "Encuestas (CPX Research)", tipo: "encuestas", url: "" }, { id: "bitlabs", nombre: "Encuestas (BitLabs)", tipo: "encuestas", url: "" }] };
+  let st; try { st = JSON.parse(mem.get("vista") || "null"); } catch (e) {}
+  st = st || { movs: [], retiros: [] };
+  const guardar = () => mem.set("vista", JSON.stringify(st));
+  const tot = () => st.movs.reduce((a, m) => a + m.pts, 0);
+  const b = op && op.body ? JSON.parse(op.body) : {};
+  if (ruta === "/registro") return { uid: "vista", token: "vista" };
+  if (ruta === "/ofertas") return { ofertas: [] };
+  if (ruta === "/borrar-cuenta") { mem.set("vista", ""); return { ok: true }; }
+  if (ruta === "/demo/completar") { const pts = Math.round(b.usd * 1000 * 0.6); st.movs.push({ pts, motivo: "Prueba: " + b.nombre, t: Date.now(), demo: true }); guardar(); return { pts }; }
+  if (ruta === "/retiro") {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.paypal || "")) throw new Error("Poné un mail de PayPal válido");
+    const pts = tot(); if (pts < C.minimoRetiro) throw new Error("Necesitás 5000 puntos disponibles para retirar");
+    const u = Math.round(pts / 10) / 100; st.retiros.push({ pts, usd: u, estado: "pendiente", t: Date.now() });
+    st.movs.push({ pts: -pts, motivo: "Retiro a PayPal (en revisión)", t: Date.now() }); guardar(); return { usd: u };
+  }
+  const t = tot();
+  return { uid: "vista", total: t, disponible: t, pendiente: 0, historial: st.movs.slice(-40).reverse(), retiros: st.retiros.slice().reverse(), config: C };
+}
+async function api(ruta, op = {}) {
+  if (VISTA) { try { return apiFalsa(ruta, op); } catch (e) { throw new Error(trErr(e.message)); } }
+  const r = await fetch(API + ruta, { ...op, headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) } });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(trErr(j.error)); return j;
+}
+function dispositivo() { let d = mem.get("disp"); if (!d) { d = "d" + crypto.getRandomValues(new Uint32Array(4)).join(""); mem.set("disp", d); } return d; }
+async function registrar(google) {
+  const j = await api("/registro", { method: "POST", body: JSON.stringify({ dispositivo: dispositivo(), google }) });
+  token = j.token; mem.set("token", token); $("entrarG").hidden = true; await cargar();
+}
+async function entrar() {
+  if (token) return cargar();
+  const cfg = VISTA ? {} : await api("/config");
+  if (!cfg.googleClientId) return registrar();
+  // una cuenta por persona: entrar con Google
+  $("entrarG").hidden = false;
+  // En la app de Play Store el botón web de Google no funciona (Google lo bloquea dentro de apps):
+  // se usa el ingreso nativo de Android (plugin SocialLogin de Capacitor). El token se verifica igual en el servidor.
+  const nativo = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins.SocialLogin;
+  if (nativo) {
+    const SL = Capacitor.Plugins.SocialLogin;
+    await SL.initialize({ google: { webClientId: cfg.googleClientId } });
+    $("botonG").innerHTML = `<button class="btn" id="gNativo" style="width:100%;background:#fff;color:#1f1f1f;border:1px solid #dadce0;display:flex;gap:10px;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>Google</button>`;
+    $("gNativo").onclick = async () => {
+      try { const r = await SL.login({ provider: "google", options: {} }); const idt = r && r.result && (r.result.idToken || (r.result.authentication && r.result.authentication.idToken)); if (!idt) throw new Error(""); await registrar(idt); await cargarOfertas(); }
+      catch (e) { if (e && e.message) aviso(e.message, 4000); }
+    };
+    return;
+  }
+  const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client?hl=" + LANG; s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({ client_id: cfg.googleClientId, callback: r => registrar(r.credential).then(cargarOfertas).catch(e => aviso(e.message, 4000)) });
+    google.accounts.id.renderButton($("botonG"), { theme: "filled_blue", size: "large", shape: "pill", text: "continue_with", locale: LANG });
+  };
+  document.head.appendChild(s);
+}
+async function cargar() {
+  D = await api("/yo"); const c = D.config;
+  $("pts").textContent = fmt(D.total);
+  $("usd").textContent = "= " + usd(D.total / c.puntosPorDolar);
+  $("barra").style.width = Math.min(100, D.disponible / c.minimoRetiro * 100) + "%";
+  $("falta").textContent = D.disponible >= c.minimoRetiro ? T("canCash") : T("needMore", { n: fmt(c.minimoRetiro - D.disponible) });
+  $("minimo").textContent = T("minimum", { v: usd(c.minimoRetiro / c.puntosPorDolar) });
+  $("pend").hidden = !D.pendiente; $("pend").textContent = T("pendingTxt", { n: fmt(D.pendiente) });
+  $("bloq").hidden = !D.bloqueado;
+  $("modoDemo").hidden = !c.demo; $("modoDemo").textContent = VISTA ? T("preview") : T("testMode"); $("bloqueDemo").hidden = !c.demo;
+  $("como").innerHTML = T("howTxt", { rate: esc(T("rate", { n: fmt(c.puntosPorDolar), v: usd(1) })) });
+  // redes de encuestas (cada una abre su propia lista adentro de la app)
+  const ICO = { encuestas: ["📝", "#e6f0ff"], tareas: ["🎮", "#fff2d6"] };
+  $("redes").innerHTML = c.redes.length ? "" : `<div class="vacio">${esc(T("noNets"))}</div>`;
+  c.redes.forEach(r => {
+    const b = document.createElement("button"); b.className = "tar";
+    const [ic, bg] = ICO[r.tipo] || ["⭐", "#eee"], enc = r.tipo === "encuestas";
+    b.innerHTML = `<span class="ico" style="background:${bg}">${ic}</span><span><b>${esc(T(enc ? "netSurveys" : "netTasks", { b: marca(r.nombre) }))}</b><span>${esc(T(enc ? "netSurveysDesc" : "netTasksDesc"))}</span></span><span class="pts">${esc(T("open"))}</span>`;
+    b.onclick = () => abrirMuro({ nombre: T(enc ? "netSurveys" : "netTasks", { b: marca(r.nombre) }), tipo: r.tipo, url: r.url });
+    $("redes").appendChild(b);
+  });
+  // tareas de prueba
+  if (c.demo && !$("demos").children.length) {
+    [["demo1", 0.6, "📝"], ["demo2", 2.5, "🎮"], ["demo3", 1.2, "🎧"], ["demo4", 0.3, "📝"]].forEach(([k, u, ic]) => {
+      const b = document.createElement("button"), n = T(k); b.className = "tar";
+      b.innerHTML = `<span class="ico" style="background:#f1f1f1">${ic}</span><span><b>${esc(n)}</b><span>${esc(T("netPays", { v: usd(u) }))}</span></span><span class="pts">+${fmt(u * c.puntosPorDolar * 0.6)} pts<small style="display:block;font-size:12px;text-align:right">= ${usd(u * 0.6)}</small></span>`;
+      b.onclick = async () => { try { const j = await api("/demo/completar", { method: "POST", body: JSON.stringify({ nombre: n, usd: u }) }); aviso(T("pointsToast", { n: fmt(j.pts), v: usd(j.pts / c.puntosPorDolar) })); cargar(); } catch (e) { aviso(e.message); } };
+      $("demos").appendChild(b);
+    });
+  }
+  // movimientos y retiros
+  const fecha = t => new Date(t).toLocaleDateString(LOC, { day: "numeric", month: "short" });
+  $("hist").innerHTML = D.historial.length ? D.historial.map(m => `<div><span>${esc(trMov(m.motivo))}<em>${fecha(m.t)}</em></span><span class="${m.pts >= 0 ? "mas" : "menos"}">${m.pts >= 0 ? "+" : ""}${fmt(m.pts)}</span></div>`).join("") : `<div><span class="nota">${esc(T("noActivity"))}</span></div>`;
+  $("retiros").innerHTML = D.retiros.length ? D.retiros.map(r => `<div><span>${usd(r.usd)}<em>${fecha(r.t)}</em></span><span>${esc(T("st_" + r.estado))}</span></div>`).join("") : `<div><span class="nota">${esc(T("noCashouts"))}</span></div>`;
+  const puede = D.disponible >= c.minimoRetiro;
+  $("bRetiro").disabled = !puede;
+  $("notaRetiro").textContent = puede ? T("cashNote", { v: usd(Math.floor(D.disponible) / c.puntosPorDolar) }) : T("cashNeed", { n: fmt(c.minimoRetiro), m: fmt(D.disponible) });
+  const pp = mem.get("paypal"); if (pp && !$("paypal").value) $("paypal").value = pp;
+}
+$("fRetiro").onsubmit = async e => {
+  e.preventDefault(); const pp = $("paypal").value.trim(); mem.set("paypal", pp);
+  try { const j = await api("/retiro", { method: "POST", body: JSON.stringify({ paypal: pp }) }); aviso(T("cashDone", { v: usd(j.usd) }), 4000); cargar(); }
+  catch (e2) { aviso(e2.message); }
+};
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  ["vGanar", "vRetirar", "vHist"].forEach(v => $(v).hidden = v !== b.dataset.v); scrollTo(0, 0);
+});
+// borrar cuenta (se toca dos veces para confirmar)
+$("bBorrar").onclick = async () => {
+  const b = $("bBorrar");
+  if (!b.dataset.ok) { b.dataset.ok = "1"; b.textContent = T("delConfirm"); setTimeout(() => { delete b.dataset.ok; b.textContent = T("delBtn"); }, 5000); return; }
+  try { await api("/borrar-cuenta", { method: "POST", body: "{}" }); ["token", "paypal"].forEach(k => mem.set(k, "")); aviso(T("delDone"), 4000); setTimeout(() => location.reload(), 2500); }
+  catch (e) { aviso(e.message, 4000); }
+};
+
+// ---- Lista unificada de tareas (juegos y apps de todas las redes, con diseño propio) ----
+function ofertasDeEjemplo() {
+  const J = [["Dragon Kingdom","🐉","#5b3fa8"],["Happy Farm","🐄","#3f8a3a"],["Tower City","🏙️","#2f5d9e"],["Sea Pirates","🏴‍☠️","#1f4e6b"],["Cooking Rush","🍳","#c0562a"],["Soccer Manager","⚽","#2f7d4f"],["Magic Blocks","🧩","#8a3fa8"],["Turbo Racing","🏎️","#b3302f"],["Viking Village","🛡️","#6b4a2f"],["Shiny Jewels","💎","#2a8aa0"],["Crazy Zoo","🦁","#c28a1c"],["Classic Solitaire","🃏","#2f6b4f"],["Word Cross","🔤","#4a5fa8"],["Zombie World","🧟","#4f6b2f"],["Fashion Queen","👗","#c23f7d"],["Bingo Party","🎱","#a8303f"],["Tropical Island","🏝️","#1c9a8a"],["Card Castle","🏰","#6b3fa8"],["Extreme Fishing","🎣","#2f6e9e"],["Zen Mahjong","🀄","#8a2f2f"],["Dino Adventure","🦖","#5a8a2f"],["Bubble Pop","🫧","#3f7dc2"],["Mini Golf 3D","⛳","#3f9a4f"],["Tank Wars","🪖","#5a5a3f"],["Candy Shop","🍭","#d04f8a"],["Online Chess","♟️","#3f3f4f"]];
+  const A = [["Digital Wallet","💳","#1f5e8a"],["Music App","🎧","#8a2fa8"],["Food Delivery","🛵","#d0542a"],["English Course","📚","#2f7d9e"],["Fitness App","💪","#c2302f"],["Cashback Shopping","🛍️","#3f8a5a"],["Dating App","💬","#c23f6b"],["Daily News","📰","#4f4f6b"]];
+  const S = [["📝", 1.1, 10], ["📺", 0.8, 7], ["⏱️", 0.3, 3], ["🍕", 0.9, 8], ["🚗", 1.4, 12], ["📱", 1.0, 9]];
+  let n = 0; const out = [];
+  J.forEach(([nom, ic, col], i) => {
+    const niv = [5, 10, 20, 30, 50][i % 5], u = [0.8, 1.6, 3.2, 5.5, 9][i % 5] * (1 + (i % 3) * .15);
+    const pasos = [[T("stepDlGame"), .1], [T("stepPlay", { n: Math.round(niv / 2) }), .3], [T("stepKeep", { n: niv }), .6]];
+    out.push({ id: "j" + i, cat: "juegos", nombre: nom, ico: ic, color: col, resumen: T("sumGame", { g: nom, n: niv }), usd: +u.toFixed(2), dias: niv <= 10 ? 1 : niv <= 20 ? 3 : niv <= 30 ? 7 : 14, nuevo: i % 6 === 0, pasos: pasos.map(([t, f]) => ({ t, usd: +(u * f).toFixed(2) })), orden: n++ });
+  });
+  A.forEach(([nom, ic, col], i) => { const u = [1.2, 0.9, 3, 0.7, 1.5, 0.6, 1.1, 0.5][i], x = T("a" + (i + 1)); out.push({ id: "a" + i, cat: "apps", nombre: nom, ico: ic, color: col, resumen: T("sumApp", { a: nom, x }), usd: u, dias: 1, nuevo: i === 2, pasos: [{ t: T("stepDlApp"), usd: 0 }, { t: x[0].toUpperCase() + x.slice(1), usd: u }], orden: n++ }); });
+  S.forEach(([ic, u, min], i) => out.push({ id: "s" + i, cat: "encuestas", nombre: T("s" + (i + 1)), ico: ic, color: "#2457b5", resumen: T("sumSurvey", { t: T("t" + (i + 1)), d: min + " min" }), usd: u, dias: 0, nuevo: i === 1, pasos: [{ t: T("stepSurvey"), usd: u }], orden: n++ }));
+  return out;
+}
+const CATS = ["todas", "juegos", "apps", "encuestas", "rapidas"];
+let OF = [], catOf = "todas", verOf = 12;
+const ptsDe = u => Math.round(u * (D ? D.config.puntosPorDolar : 1000) * 0.6);
+const enUsd = pts => usd(pts / (D ? D.config.puntosPorDolar : 1000));
+const tiempo = o => o.dias === 0 ? T("instant") : o.dias === 1 ? T("in1") : T("upTo", { n: o.dias });
+const PTS = '<small style="font-size:.6em;font-weight:700">pts</small>';
+async function cargarOfertas() {
+  try { OF = (await api("/ofertas")).ofertas || []; } catch (e) { OF = []; }
+  // mientras no haya redes conectadas y esté el modo prueba, se muestran tareas de ejemplo que suman puntos de prueba
+  if (!OF.length && D && D.config.demo) OF = ofertasDeEjemplo().map(o => ({ ...o, demo: true }));
+  $("bloqueOf").hidden = !OF.length; if (!OF.length) return;
+  const top = OF.slice().sort((a, b) => b.usd - a.usd).slice(0, 5);
+  $("dest").innerHTML = top.map(o => `<button class="dcard" data-id="${o.id}" style="background:linear-gradient(145deg,${o.color},${o.color}bb)"><span class="dico">${o.ico}</span><b>${esc(o.nombre)}</b><span>${esc(o.resumen)}</span><span class="dpts">+${fmt(ptsDe(o.usd))} ${PTS} <small style="font-size:14px;color:#fff">= ${enUsd(ptsDe(o.usd))}</small></span></button>`).join("");
+  $("cats").innerHTML = CATS.map(k => `<button data-c="${k}" class="${k === catOf ? "on" : ""}">${esc(T("c_" + k))}</button>`).join("");
+  pintarOfertas();
+}
+function pintarOfertas() {
+  const l = OF.filter(o => catOf === "todas" || (catOf === "rapidas" ? o.dias <= 1 : o.cat === catOf));
+  const ord = $("ordenOf").value;
+  l.sort(ord === "pagan" ? (a, b) => b.usd - a.usd : ord === "faciles" ? (a, b) => a.dias - b.dias || a.usd - b.usd : (a, b) => (b.nuevo - a.nuevo) || b.orden - a.orden);
+  $("cuentaOf").textContent = T("tasksCount", { n: l.length });
+  const tag = o => o.cat === "juegos" ? ["", "tagGame"] : o.cat === "apps" ? ["app", "tagApp"] : ["enc", "tagSurvey"];
+  $("ofertas").innerHTML = l.slice(0, verOf).map(o => `<button class="of" data-id="${o.id}"><span class="ico" style="background:${o.color}22">${o.ico}</span><span class="tx"><b>${esc(o.nombre)}</b><span>${esc(o.resumen)}</span><span class="etq tipo ${tag(o)[0]}">${esc(T(tag(o)[1]))}</span> ${o.nuevo ? `<span class="etq nuevo">${esc(T("tagNew"))}</span> ` : ""}${o.dias <= 1 ? `<span class="etq facil">${esc(T("tagQuick"))}</span>` : ""}</span><span class="pts2"><b>+${fmt(ptsDe(o.usd))} ${PTS}</b><span class="eq">= ${enUsd(ptsDe(o.usd))}</span><span>${esc(tiempo(o))}</span></span></button>`).join("");
+  $("masOf").hidden = l.length <= verOf;
+}
+function abrirFicha(o) {
+  const hechos = JSON.parse(mem.get("pasos_" + o.id) || "0");
+  const tipo = o.cat === "juegos" ? "kindGame" : o.cat === "apps" ? "kindApp" : "kindSurvey";
+  const nota = o.cat === "encuestas" ? T("noteSurvey") : T(o.cat === "juegos" ? "noteGame" : "noteApp", { t: tiempo(o) });
+  $("fichaH").innerHTML = `<div class="cab"><span class="ico" style="background:${o.color}22">${o.ico}</span><div><h3>${esc(o.nombre)}</h3><span class="nota">${esc(T(tipo))} · <b style="color:var(--verde2)">${esc(T("upToPts", { n: fmt(ptsDe(o.usd)), v: enUsd(ptsDe(o.usd)) }))}</b></span></div></div>
+  <div class="pasos">${o.pasos.map((p, i) => `<div class="paso ${i < hechos ? "ok" : ""}"><i>${i < hechos ? "✓" : i + 1}</i><span>${esc(p.t)}</span><b style="text-align:right">${p.usd ? "+" + fmt(ptsDe(p.usd)) + " pts" : ""}<small style="display:block;font-size:12px;color:var(--tx2);font-weight:600">${p.usd ? "= " + enUsd(ptsDe(p.usd)) : ""}</small></b></div>`).join("")}</div>
+  <p class="nota">${esc(nota)}</p>
+  <button class="btn" id="fichaIr" style="width:100%" ${hechos >= o.pasos.length ? "disabled" : ""}>${esc(hechos >= o.pasos.length ? T("taskDone") : hechos ? T("cont") : T("start"))}</button>
+  <button id="fichaX" style="width:100%;padding:12px;margin-top:6px;color:var(--tx2);font-weight:600">${esc(T("close"))}</button>`;
+  $("ficha").hidden = false;
+  $("fichaX").onclick = () => $("ficha").hidden = true;
+  $("fichaIr").onclick = () => {
+    if (VISTA || o.demo) {
+      if (hechos >= o.pasos.length) return aviso(T("alreadyDone"));
+      const p = o.pasos[hechos]; mem.set("pasos_" + o.id, JSON.stringify(hechos + 1));
+      const fin = hechos + 1 === o.pasos.length;
+      (async () => {
+        if (p.usd) { const j = await api("/demo/completar", { method: "POST", body: JSON.stringify({ nombre: `${o.nombre}: ${p.t}`, usd: p.usd }) }); await cargar(); aviso(`${fin ? T("taskDoneT") : T("stepDone")}+${fmt(j.pts)} pts (= ${enUsd(j.pts)})`, 3500); }
+        else aviso(T("stepNoPay"), 3000);
+        abrirFicha(o);
+      })().catch(e => aviso(e.message));
+      return;
+    }
+    $("ficha").hidden = true; abrirMuro({ nombre: o.nombre, tipo: o.cat === "encuestas" ? "encuestas" : "tareas", url: o.url });
+  };
+}
+$("ficha").onclick = e => { if (e.target.id === "ficha") $("ficha").hidden = true; };
+$("cats").onclick = e => { const b = e.target.closest("button"); if (!b) return; catOf = b.dataset.c; verOf = 12; [...$("cats").children].forEach(x => x.classList.toggle("on", x === b)); pintarOfertas(); };
+$("ordenOf").onchange = () => { verOf = 12; pintarOfertas(); };
+$("masOf").onclick = () => { verOf += 12; pintarOfertas(); };
+document.addEventListener("click", e => { const b = e.target.closest(".of,.dcard"); if (!b) return; const o = OF.find(x => x.id === b.dataset.id); if (o) abrirFicha(o); });
+
+// La lista de la red se abre adentro de la app, con la barra de Tokka y los puntos a la vista
+let salioDeLaApp = false;
+function abrirMuro(r) {
+  $("muroPts").textContent = fmt(D ? D.total : 0) + " pts";
+  $("muroAviso").hidden = !(r.tipo === "tareas" && !mem.get("avisoTareas"));
+  if (VISTA || !r.url) { $("muroF").removeAttribute("src"); $("muroF").srcdoc = `<div style="font-family:system-ui;padding:40px 24px;text-align:center;color:#5d6f67"><div style="font-size:40px">${r.tipo === "encuestas" ? "📝" : "🎮"}</div><h3 style="color:#13201b">${esc(r.nombre)}</h3><p>${esc(T("previewWall", { k: T(r.tipo === "encuestas" ? "kSurveys" : "kTasks") }))}</p></div>`; }
+  else { $("muroF").removeAttribute("srcdoc"); $("muroF").src = r.url; }
+  $("muro").hidden = false;
+}
+$("muroAvisoX").onclick = () => { mem.set("avisoTareas", "1"); $("muroAviso").hidden = true; };
+$("muroX").onclick = () => { $("muro").hidden = true; $("muroF").src = "about:blank"; cargar().catch(() => {}); };
+// si se fue a Play Store (u otra app) y vuelve, se le da la bienvenida y se actualizan los puntos
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (!$("muro").hidden) salioDeLaApp = true; return; }
+  if (salioDeLaApp) { salioDeLaApp = false; aviso(T("welcomeBack"), 4500); cargar().then(() => $("muroPts").textContent = fmt(D.total) + " pts").catch(() => {}); }
+});
+entrar().then(cargarOfertas).catch(e => { $("falta").textContent = T("connErr") + e.message; });
+setInterval(() => { if (!document.hidden && D) cargar().catch(() => {}); }, 30000);
+</script>
+</body>
+</html>

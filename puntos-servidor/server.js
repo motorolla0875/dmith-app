@@ -1,7 +1,7 @@
-// PuntosYa — prueba web de app de recompensas (muros de ofertas + encuestas).
+// Tokka (antes PuntosYa) — app de recompensas (muros de ofertas + encuestas).
 // Los usuarios hacen tareas de las redes de ofertas; la red avisa a este servidor (postback),
 // se le acreditan puntos al usuario y Diego se queda con una parte. Retiros con espera antifraude.
-// Corre con pm2 ("puntos") en el puerto 8890. nginx le pasa /api/puntos/...
+// Corre con pm2 ("puntos") en el puerto 8890. nginx le pasa /api/tokka/... (y /api/puntos/ por compatibilidad)
 const http = require("http"), fs = require("fs"), path = require("path"), crypto = require("crypto");
 const PORT = +process.env.PORT || 8890;
 const DIR = process.env.PUNTOS_DATOS || "/root/puntos-datos";
@@ -106,7 +106,7 @@ const esAdmin = req => CFG.adminClave && req.headers["x-admin"] === CFG.adminCla
 
 // ---------- rutas ----------
 http.createServer(async (req, res) => {
-  const q = new URL(req.url, "http://x"), p = q.pathname.replace(/^\/api\/puntos/, "");
+  const q = new URL(req.url, "http://x"), p = q.pathname.replace(/^\/api\/(puntos|tokka)/, "");
   if (req.method === "OPTIONS") { res.writeHead(204, cab); return res.end(); }
   try {
     if (p === "/salud") return json(res, { ok: true, usuarios: Object.keys(DB.usuarios).length, demo: CFG.demo });
@@ -124,6 +124,8 @@ http.createServer(async (req, res) => {
         if (yaG) { if (yaG.disp !== disp) { yaG.disps = [...new Set([...(yaG.disps || []), disp])]; guardar(); } return json(res, { uid: yaG.uid, token: yaG.token }); }
       }
       const ya = Object.values(DB.usuarios).find(u => u.disp === disp);
+      // si borró su cuenta y vuelve desde el mismo celular, se reactiva (con saldo en cero) en vez de crear otra
+      if (ya && ya.borrado) { delete ya.borrado; ya.token = id(20); ya.ip = ipDe(req); guardar(); return json(res, { uid: ya.uid, token: ya.token }); }
       if (ya && !CFG.googleClientId) return json(res, { uid: ya.uid, token: ya.token });
       if (ya && CFG.googleClientId && ya.google) { alerta(ya.uid, "Otra cuenta de Google intentó entrar desde el mismo celular"); return json(res, { error: "Este celular ya tiene una cuenta. Es una cuenta por persona." }, 403); }
       const ip = ipDe(req), hoy = new Date().toISOString().slice(0, 10), k = ip + "|" + hoy;
@@ -150,6 +152,16 @@ http.createServer(async (req, res) => {
         config: { puntosPorDolar: CFG.puntosPorDolar, minimoRetiro: CFG.minimoRetiro, diasEspera: CFG.diasEspera, demo: CFG.demo, googleClientId: CFG.googleClientId,
           redes: CFG.redes.filter(r => r.activa).map(r => ({ id: r.id, nombre: r.nombre, tipo: r.tipo, url: r.url.replace("{uid}", encodeURIComponent(u.uid)) })) }
       });
+    }
+
+    // borrar cuenta (GDPR / Play Store): borra los datos personales; se guarda solo lo mínimo para evitar fraude
+    if (p === "/borrar-cuenta" && req.method === "POST") {
+      const u = usuarioDe(req); if (!u) return json(res, { error: "sin cuenta" }, 401);
+      if (DB.retiros.some(r => r.uid === u.uid && r.estado === "pendiente")) return json(res, { error: "Tenés un retiro en revisión. Esperá a que se pague para borrar tu cuenta." }, 409);
+      const s0 = saldo(u.uid).total; if (s0 > 0) mover(u.uid, -s0, "Cuenta borrada");
+      for (const k of ["email", "paypal", "ip", "pais", "token"]) delete u[k];
+      u.borrado = ahora(); u.token = ""; guardar();
+      return json(res, { ok: true });
     }
 
     // tareas de prueba (solo en modo demo): no hay plata real, solo para ver el circuito
