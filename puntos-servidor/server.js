@@ -156,7 +156,7 @@ http.createServer(async (req, res) => {
     if (p === "/demo/completar" && req.method === "POST") {
       if (!CFG.demo) return json(res, { error: "modo prueba apagado" }, 403);
       const u = usuarioDe(req); if (!u) return json(res, { error: "sin cuenta" }, 401);
-      const b = await cuerpo(req), usd = Math.min(5, Math.max(0.05, +b.usd || 0.5));
+      const b = await cuerpo(req), usd = Math.min(20, Math.max(0.05, +b.usd || 0.5));
       const pts = usd * CFG.puntosPorDolar * CFG.parteUsuario;
       mover(u.uid, pts, "Prueba: " + String(b.nombre || "tarea").slice(0, 60), { demo: true, usd, red: "demo" });
       return json(res, { ok: true, pts: Math.round(pts), ...saldo(u.uid) });

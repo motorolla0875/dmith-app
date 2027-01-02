@@ -299,6 +299,8 @@ const enUsd = pts => usd(pts / (D ? D.config.puntosPorDolar : 1000));
 const tiempo = o => o.dias === 0 ? "Al momento" : o.dias === 1 ? "En 1 día" : `Hasta ${o.dias} días`;
 async function cargarOfertas() {
   try { OF = (await api("/ofertas")).ofertas || []; } catch (e) { OF = []; }
+  // mientras no haya redes conectadas y esté el modo prueba, se muestran tareas de ejemplo que suman puntos de prueba
+  if (!OF.length && D && D.config.demo) OF = ofertasDeEjemplo().map(o => ({ ...o, demo: true }));
   $("bloqueOf").hidden = !OF.length; if (!OF.length) return;
   const top = OF.slice().sort((a, b) => b.usd - a.usd).slice(0, 5);
   $("dest").innerHTML = top.map(o => `<button class="dcard" data-id="${o.id}" style="background:linear-gradient(145deg,${o.color},${o.color}bb)"><span class="dico">${o.ico}</span><b>${esc(o.nombre)}</b><span>${esc(o.resumen)}</span><span class="dpts">+${fmt(ptsDe(o.usd))} <small style="font-size:.6em;font-weight:700">pts</small> <small style="font-size:14px;color:#fff">= ${enUsd(ptsDe(o.usd))}</small></span></button>`).join("");
@@ -323,7 +325,7 @@ function abrirFicha(o) {
   $("ficha").hidden = false;
   $("fichaX").onclick = () => $("ficha").hidden = true;
   $("fichaIr").onclick = () => {
-    if (VISTA) {
+    if (VISTA || o.demo) {
       if (hechos >= o.pasos.length) return aviso("Ya completaste esta tarea ✓");
       const p = o.pasos[hechos]; mem.set("pasos_" + o.id, JSON.stringify(hechos + 1));
       const fin = hechos + 1 === o.pasos.length;
