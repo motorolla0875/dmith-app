@@ -131,7 +131,9 @@ http.createServer(async (req, res) => {
       const ip = ipDe(req), hoy = new Date().toISOString().slice(0, 10), k = ip + "|" + hoy;
       const inf = await infoIp(ip);
       if (inf.vpn) return json(res, { error: "Desactivá la VPN o el proxy para crear tu cuenta." }, 403);
-      if ((DB.ips[k] || 0) >= CFG.cuentasPorIpPorDia) return json(res, { error: "Demasiadas cuentas desde esta conexión. Probá mañana." }, 429);
+      // con Google cada cuenta ya es una persona; muchas compañías de celular comparten IP, así que el límite es más alto y queda la alerta
+      const tope = CFG.googleClientId ? Math.max(10, CFG.cuentasPorIpPorDia) : CFG.cuentasPorIpPorDia;
+      if ((DB.ips[k] || 0) >= tope) return json(res, { error: "Demasiadas cuentas desde esta conexión. Probá mañana." }, 429);
       DB.ips[k] = (DB.ips[k] || 0) + 1;
       const u = { uid: "u" + id(5), token: id(20), disp, ip, pais: inf.pais, creado: ahora(), ...(g ? { google: g.sub, email: g.email } : {}) };
       const mismaIp = Object.values(DB.usuarios).filter(x => x.ip === ip).length;
