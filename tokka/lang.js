@@ -1,7 +1,7 @@
 // Textos de Tokka en inglés, español y portugués. {x} se reemplaza por un valor.
 window.TOKKA_LANGS = {
 en: {
-  title: "Tokka — Earn money playing games", preview: "PREVIEW", testMode: "TEST MODE",
+  title: "Tokka — Earn money playing games", preview: "PREVIEW", testMode: "BETA",
   yourPoints: "Your points", loading: "Loading…",
   pendingTxt: "{n} points pending: they're released when the company confirms payment (usually 30–60 days).",
   blocked: "Your account is under review. If you think this is a mistake, email us at dmith.builds@gmail.com.",
@@ -9,7 +9,7 @@ en: {
   intro: "👋 Pick a task, complete it and get paid in dollars to your PayPal.",
   featured: "Today's top picks", allTasks: "All tasks", sortLbl: "Sort:", sortPay: "Highest paying", sortEasy: "Easiest", sortNew: "Newest", moreTasks: "Show more tasks",
   surveysH: "Surveys", surveysNote: "Each survey matches your profile: open the list and pick one.",
-  demoH: "Test tasks", demoChip: "simulated", demoNote: "This is just to try it out. It's not real money: this is how it looks when an offer network credits a task.",
+  demoH: "Example tasks", exTag: "Example", betaNote: "Tokka is in beta: the tasks you see now are examples to show how it works. Real games and surveys from our partner companies are coming very soon.", logout: "Sign out", logoutNote: "You can sign back in anytime with the same Google account and your points will be there.", demoChip: "example", demoNote: "This is just to try it out. It's not real money: this is how it looks when an offer network credits a task.",
   cashoutH: "Cash out to PayPal", paypalLbl: "Your PayPal email", paypalPh: "youremail@example.com", cashoutBtn: "Cash out", yourCashouts: "Your cash-outs",
   activityH: "Activity", howH: "How it works",
   howTxt: "You complete surveys and tasks from companies (playing games, trying apps, signing up for services). When the company confirms the task, you get points. <b>{rate}</b>. Points stay \"pending\" until the company pays for those tasks (usually 30–60 days); then you can cash them out. If a company reverses a task for cheating, those points are removed. 18+ only, one account per person, no VPN.",
@@ -49,7 +49,7 @@ en: {
   delDone: "Your account was deleted.", e_delpending: "You have a cash-out under review. Wait until it's paid to delete your account."
 },
 es: {
-  title: "Tokka — Gana dinero jugando", preview: "VISTA PREVIA", testMode: "MODO PRUEBA",
+  title: "Tokka — Gana dinero jugando", preview: "VISTA PREVIA", testMode: "BETA",
   yourPoints: "Tus puntos", loading: "Cargando…",
   pendingTxt: "{n} puntos en verificación: se liberan cuando la empresa confirma el pago (normalmente entre 30 y 60 días).",
   blocked: "Tu cuenta está en revisión. Si crees que es un error, escríbenos a dmith.builds@gmail.com.",
@@ -57,7 +57,7 @@ es: {
   intro: "👋 Elige una tarea, hazla y cobra en dólares a tu PayPal.",
   featured: "Destacadas del día", allTasks: "Todas las tareas", sortLbl: "Ordenar:", sortPay: "Las que más pagan", sortEasy: "Las más fáciles", sortNew: "Las nuevas", moreTasks: "Ver más tareas",
   surveysH: "Encuestas", surveysNote: "Cada encuesta se adapta a tu perfil: entra a la lista y elige.",
-  demoH: "Tareas de prueba", demoChip: "simuladas", demoNote: "Esto es para probar cómo funciona. No es dinero real: así se vería cuando una red de ofertas te acredita una tarea.",
+  demoH: "Tareas de ejemplo", exTag: "Ejemplo", betaNote: "Tokka está en beta: las tareas que ves ahora son de ejemplo para mostrar cómo funciona. Muy pronto llegan los juegos y encuestas reales de las empresas asociadas.", logout: "Cerrar sesión", logoutNote: "Puedes volver a entrar cuando quieras con la misma cuenta de Google y tus puntos van a seguir ahí.", demoChip: "ejemplo", demoNote: "Esto es para probar cómo funciona. No es dinero real: así se vería cuando una red de ofertas te acredita una tarea.",
   cashoutH: "Retirar a PayPal", paypalLbl: "Tu correo de PayPal", paypalPh: "tucorreo@ejemplo.com", cashoutBtn: "Retirar", yourCashouts: "Tus retiros",
   activityH: "Movimientos", howH: "Cómo funciona",
   howTxt: "Completas encuestas y tareas de empresas (jugar juegos, probar apps, registrarte en servicios). Cuando la empresa confirma la tarea, te damos puntos. <b>{rate}</b>. Los puntos quedan \"en verificación\" hasta que la empresa paga esas tareas (normalmente entre 30 y 60 días); recién ahí se pueden retirar. Si una empresa anula una tarea por trampa, se descuentan esos puntos. Solo mayores de 18 años, una cuenta por persona, sin VPN.",
@@ -97,7 +97,7 @@ es: {
   delDone: "Tu cuenta fue borrada.", e_delpending: "Tienes un retiro en revisión. Espera a que se pague para borrar tu cuenta."
 },
 pt: {
-  title: "Tokka — Ganhe dinheiro jogando", preview: "PRÉVIA", testMode: "MODO TESTE",
+  title: "Tokka — Ganhe dinheiro jogando", preview: "PRÉVIA", testMode: "BETA",
   yourPoints: "Seus pontos", loading: "Carregando…",
   pendingTxt: "{n} pontos em verificação: são liberados quando a empresa confirma o pagamento (normalmente entre 30 e 60 dias).",
   blocked: "Sua conta está em análise. Se acha que é um erro, escreva para dmith.builds@gmail.com.",
@@ -105,7 +105,7 @@ pt: {
   intro: "👋 Escolha uma tarefa, faça e receba em dólares no seu PayPal.",
   featured: "Destaques do dia", allTasks: "Todas as tarefas", sortLbl: "Ordenar:", sortPay: "As que mais pagam", sortEasy: "As mais fáceis", sortNew: "As novas", moreTasks: "Ver mais tarefas",
   surveysH: "Pesquisas", surveysNote: "Cada pesquisa se adapta ao seu perfil: abra a lista e escolha.",
-  demoH: "Tarefas de teste", demoChip: "simuladas", demoNote: "Isto é só para testar. Não é dinheiro real: é assim que aparece quando uma rede de ofertas credita uma tarefa.",
+  demoH: "Tarefas de exemplo", exTag: "Exemplo", betaNote: "O Tokka está em beta: as tarefas que você vê agora são exemplos para mostrar como funciona. Em breve chegam os jogos e pesquisas reais das empresas parceiras.", logout: "Sair da conta", logoutNote: "Você pode entrar de novo quando quiser com a mesma conta Google e seus pontos continuam lá.", demoChip: "exemplo", demoNote: "Isto é só para testar. Não é dinheiro real: é assim que aparece quando uma rede de ofertas credita uma tarefa.",
   cashoutH: "Sacar para o PayPal", paypalLbl: "Seu e-mail do PayPal", paypalPh: "seuemail@exemplo.com", cashoutBtn: "Sacar", yourCashouts: "Seus saques",
   activityH: "Movimentos", howH: "Como funciona",
   howTxt: "Você completa pesquisas e tarefas de empresas (jogar jogos, testar apps, se cadastrar em serviços). Quando a empresa confirma a tarefa, você ganha pontos. <b>{rate}</b>. Os pontos ficam \"em verificação\" até a empresa pagar essas tarefas (normalmente entre 30 e 60 dias); só então podem ser sacados. Se uma empresa anular uma tarefa por trapaça, esses pontos são descontados. Só para maiores de 18 anos, uma conta por pessoa, sem VPN.",
